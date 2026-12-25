@@ -1,0 +1,93 @@
+#bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -3;
+  pointer-events: none;
+}
+
+#bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(7, 9, 15, 0.42) 0%,
+      rgba(7, 9, 15, 0.30) 45%,
+      rgba(7, 9, 15, 0.72) 100%
+    ),
+    radial-gradient(
+      circle at center,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.52) 100%
+    );
+}
+
+body {
+  background: #07090f;
+}
+
+#container,
+#wrap,
+#content,
+.main-inner,
+.article,
+.post,
+.widget {
+  position: relative;
+  z-index: 1;
+}
+
+#header {
+  background: rgba(7, 9, 15, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(212, 175, 105, 0.22);
+}
+
+.article,
+.post,
+.widget {
+  background: rgba(17, 20, 30, 0.72) !important;
+  border: 1px solid rgba(212, 175, 105, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body,
+#content,
+.article,
+.post,
+.widget {
+  color: #e8e2d4;
+}
+
+.article-title,
+.post-title,
+h1,
+h2,
+h3 {
+  color: #f4e6c8;
+}
+
+a {
+  color: #d8b878;
+}
+
+a:hover {
+  color: #f0d49a;
+}
+
+.highlight,
+pre,
+code {
+  background: rgba(5, 8, 14, 0.82) !important;
+  border: 1px solid rgba(212, 175, 105, 0.18);
+  border-radius: 8px;
+}

@@ -6,15 +6,15 @@
   
   <title>C语言环境配置：第一次让 Hello World 跑起来 | 東野安的代码江湖</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="寒假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。 我在 Dev-C++、PyCharm、Visual Studio 和头歌平台">
+  <meta name="description" content="暑假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。 我在 Dev-C++、PyCharm、Visual Studio 和头歌平台">
 <meta property="og:type" content="article">
 <meta property="og:title" content="C语言环境配置：第一次让 Hello World 跑起来">
 <meta property="og:url" content="https://yean995.github.io/2026/12/25/c-env-setup/index.html">
 <meta property="og:site_name" content="東野安的代码江湖">
-<meta property="og:description" content="寒假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。 我在 Dev-C++、PyCharm、Visual Studio 和头歌平台">
+<meta property="og:description" content="暑假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。 我在 Dev-C++、PyCharm、Visual Studio 和头歌平台">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-25T12:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-25T12:45:35.457Z">
+<meta property="article:modified_time" content="2026-12-25T13:03:58.025Z">
 <meta property="article:author" content="陈麒安">
 <meta property="article:tag" content="C语言">
 <meta property="article:tag" content="环境配置">
@@ -44,6 +44,10 @@
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
+<video id="bg-video" autoplay muted loop playsinline preload="auto">
+  <source src="/videos/jianghu-bg.mp4" type="video/mp4">
+</video>
+<div id="bg-overlay"></div>
   <div id="container">
     <div id="wrap">
       <header id="header">
@@ -115,7 +119,7 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p>寒假开始的时候，我给自己开了一条“代码江湖”的支线。</p>
+        <p>暑假开始的时候，我给自己开了一条“代码江湖”的支线。</p>
 <p>那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。</p>
 <p>我在 Dev-C++、PyCharm、Visual Studio 和头歌平台之间来回切换。有时候是在本地写 C 语言，有时候是在 PyCharm 里接触 Python，有时候又要按照头歌的要求完成在线实验。工具很多，问题也很多，但正是这些看起来琐碎的事情，让我第一次意识到：编程不是单纯地“背语法”，而是在一个真实的系统里，把自己的想法翻译成计算机能够执行的指令。</p>
 <p>这篇文章不准备写成一份冷冰冰的安装说明书。我想记录的是：我如何从一个看到报错就紧张的初学者，慢慢学会观察错误、缩小范围、逐个排查；也是记录那个黑色控制台窗口第一次出现 <code>Hello, World!</code> 时，我为什么会觉得自己离程序员又近了一步。</p>
@@ -337,7 +341,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy2zhlts0001ocuofvyn0jzq" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy351t760001u4uo2vgqen1z" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
