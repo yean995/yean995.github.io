@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>東野安的代码江湖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="title: C语言环境配置：第一次让 Hello World 跑起来 date: 2026-12-25 20:00:00 categories: 工具秘卷 tags: C语言 环境配置 Dev-C++ Visual Studio 头歌 学习复盘 寒假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲">
+<meta property="og:type" content="article">
+<meta property="og:title" content="東野安的代码江湖">
+<meta property="og:url" content="https://yean995.github.io/2026/12/25/c-env-setup/index.html">
+<meta property="og:site_name" content="東野安的代码江湖">
+<meta property="og:description" content="title: C语言环境配置：第一次让 Hello World 跑起来 date: 2026-12-25 20:00:00 categories: 工具秘卷 tags: C语言 环境配置 Dev-C++ Visual Studio 头歌 学习复盘 寒假开始的时候，我给自己开了一条“代码江湖”的支线。 那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-25T12:22:12.194Z">
+<meta property="article:modified_time" content="2026-12-25T12:32:51.105Z">
+<meta property="article:author" content="陈麒安">
+<meta property="article:tag" content="東野安,代码江湖,编程,算法,移动开发,Hexo,GitHub Pages">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="東野安的代码江湖" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">東野安的代码江湖</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">以代码为剑，以报错为师</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">山门</a>
+        
+          <a class="main-nav-link" href="/archives/">江湖档案</a>
+        
+          <a class="main-nav-link" href="/categories/">武学分类</a>
+        
+          <a class="main-nav-link" href="/tags/">招式标签</a>
+        
+          <a class="main-nav-link" href="/about/">作者小传</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://yean995.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-c-env-setup" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/25/c-env-setup/" class="article-date">
+  <time class="dt-published" datetime="2026-12-25T12:22:12.194Z" itemprop="datePublished">2026-12-25</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>title: C语言环境配置：第一次让 Hello World 跑起来 date: 2026-12-25 20:00:00 categories:</p>
+<p>工具秘卷 tags:</p>
+<p>C语言</p>
+<p>环境配置</p>
+<p>Dev-C++</p>
+<p>Visual Studio</p>
+<p>头歌</p>
+<p>学习复盘</p>
+<p>寒假开始的时候，我给自己开了一条“代码江湖”的支线。</p>
+<p>那时候我还没有真正理解，一个程序从一行代码变成屏幕上的结果，中间到底经过了什么。我以为只要把代码敲出来，点击运行，计算机就会立刻按照我的想法工作。可真正开始学习以后才发现，写代码只是第一关，环境、编译器、路径、编码、输入输出和错误提示，全都可能在某个角落等着绊你一下。</p>
+<p>我在 Dev-C++、PyCharm、Visual Studio 和头歌平台之间来回切换。有时候是在本地写 C 语言，有时候是在 PyCharm 里接触 Python，有时候又要按照头歌的要求完成在线实验。工具很多，问题也很多，但正是这些看起来琐碎的事情，让我第一次意识到：编程不是单纯地“背语法”，而是在一个真实的系统里，把自己的想法翻译成计算机能够执行的指令。</p>
+<p>这篇文章不准备写成一份冷冰冰的安装说明书。我想记录的是：我如何从一个看到报错就紧张的初学者，慢慢学会观察错误、缩小范围、逐个排查；也是记录那个黑色控制台窗口第一次出现 Hello, World! 时，我为什么会觉得自己离程序员又近了一步。</p>
+<p>一、我使用的工具和它们各自的角色</p>
+<p>我使用的系统是 Windows 11。</p>
+<p>目前接触过的工具主要有四个：</p>
+<p>Dev-C++：适合快速写 C 语言代码，编译和运行的流程比较直接，对初学者很友好；</p>
+<p>Visual Studio：功能更完整，适合后续进行更复杂的项目开发；</p>
+<p>PyCharm：主要用于 Python 学习，能提供代码补全、调试和项目管理等功能；</p>
+<p>头歌平台：用于在线完成编程实验和作业，它会根据题目要求检查代码输出。</p>
+<p>这些工具并不是互相替代的关系。更准确地说，它们像不同的武器：Dev-C++ 是一把容易上手的短剑，适合快速练习基础语法；Visual Studio 是一套更完整的装备，适合以后处理更大的工程；PyCharm 面向 Python 开发；头歌则更像一个试炼场，它不关心你是怎么思考的，只关心你的代码能不能通过测试。</p>
+<p>编译器和相关环境已经安装完成，所以这篇文章不再重复复杂的下载安装过程。我更想记录两个实际遇到的问题：</p>
+<p>程序运行后窗口一闪而过，来不及看结果；</p>
+<p>代码无法编译，出现报错，却不知道错误究竟在哪里。</p>
+<p>二、第一次写 Hello World</p>
+<p>我第一次成功运行的代码非常简单：</p>
+<p>#include &lt;stdio.h&gt;</p>
+<p>int main(void)</p>
+<p>{</p>
+<p>  printf(“Hello, World!\n”);</p>
+<p>  return 0;</p>
+<p>}</p>
+<p>它没有复杂的算法，也没有漂亮的界面。它只是告诉计算机：</p>
+<p>请在屏幕上输出 Hello, World!。</p>
+<p>但当黑色控制台窗口里真的出现这行英文时，我还是很开心。</p>
+<p>那种开心不只是因为“代码运行成功了”，而是因为我第一次完整地走完了一条链路：</p>
+<p>在编辑器里写下源代码；</p>
+<p>保存为 .c 文件；</p>
+<p>编译器检查语法并把代码翻译成可执行程序；</p>
+<p>操作系统运行程序；</p>
+<p>程序把结果显示在控制台中。</p>
+<p>在此之前，代码对我来说更像一段需要记忆的文字。可当 Hello, World! 真正出现时，我突然感觉到，自己写下的东西不再只是文字，而是真的被计算机理解并执行了。</p>
+<p>虽然这只是一个最简单的输出，但它代表的是一个开始：我不再只是看别人写代码，而是开始尝试让计算机按照我的指令工作。</p>
+<p>三、第一关：运行窗口一闪而过</p>
+<p>我在 Dev-C++ 中写完代码后，直接点击运行。结果黑色窗口刚出现，又很快消失，我甚至来不及看清里面有没有输出。</p>
+<p>一开始我以为是程序崩溃了，或者编译器没有成功运行。后来才明白，这不一定是错误。</p>
+<p>程序执行完 printf 后，会继续执行 return 0;，然后正常结束。控制台窗口在程序结束后自动关闭，所以我们看到的结果只是一闪而过。</p>
+<p>这就像你让一个人把一句话念出来，他念完以后立刻转身离开。你不是没有听见，而是他离开得太快，来不及确认。</p>
+<p>解决方法一：在程序末尾等待输入</p>
+<p>可以在 return 0; 前加入 getchar()：</p>
+<p>#include &lt;stdio.h&gt;</p>
+<p>int main(void)</p>
+<p>{</p>
+<p>  printf(“Hello, World!\n”);</p>
+<p>  getchar();</p>
+<p>  return 0;</p>
+<p>}</p>
+<p>getchar() 的作用是读取一个字符。程序执行到这里时会停下来，等待我输入内容。只要不按下回车，控制台窗口就不会立刻关闭。</p>
+<p>运行后，我可以先看到：</p>
+<p>Hello, World!</p>
+<p>然后按下回车，程序才结束。</p>
+<p>解决方法二：在终端中运行程序</p>
+<p>也可以打开终端，进入程序所在目录，直接运行生成的可执行文件。这样即使程序结束，终端仍然保留，输出也不会随着窗口关闭而消失。</p>
+<p>在 Windows 的 CMD 中，大致流程是：</p>
+<p>gcc hello.c -o hello</p>
+<p>hello.exe</p>
+<p>如果使用的是 Git Bash，则可以写成：</p>
+<p>gcc hello.c -o hello</p>
+<p>hello</p>
+<p>这一关真正教会我的事</p>
+<p>“窗口一闪而过”并不是一个高深的问题，但它会让初学者产生一种错觉：程序是不是根本没有运行？</p>
+<p>排查问题时，不能只看表面现象。先判断程序是报错退出，还是正常执行完毕后关闭。如果没有报错，而且输出已经出现，那么问题可能只是窗口关闭得太快。</p>
+<p>很多时候，初学者以为自己卡在了“写代码”上，实际上卡在的是“如何观察程序结果”。</p>
+<p>四、第二关：代码无法编译</p>
+<p>环境安装完成后，我遇到的另一个问题是代码无法编译。</p>
+<p>刚开始看到编译器输出一大段英文时，我会有点慌。尤其是报错信息里同时出现文件名、行号、错误类型和一堆看不懂的符号，很容易让人直接放弃。</p>
+<p>但后来我发现，编译器其实已经给出了非常重要的线索。它通常会告诉我们：</p>
+<p>错误发生在哪个文件；</p>
+<p>错误大概在哪一行；</p>
+<p>错误属于语法问题、符号问题，还是链接问题；</p>
+<p>编译器期望出现什么，却实际读到了什么。</p>
+<p>最常见的问题：英文符号写成中文</p>
+<p>我最容易犯的错误之一，就是把英文半角符号写成中文全角符号。</p>
+<p>例如，本来应该写：</p>
+<p>printf(“Hello, World!”);</p>
+<p>但如果输入法没有切换，就可能写成：</p>
+<p>printf（“Hello, World!”）；</p>
+<p>这里的括号、引号和分号都是中文符号。C 语言编译器只认识英文半角符号，因此会认为代码语法不正确。</p>
+<p>这就像你把一封中文信交给一个只认识英文标点的人。文字也许还能猜，但标点一旦不对，他就无法判断句子在哪里开始、在哪里结束。</p>
+<p>可能出现的报错</p>
+<p>如果中文符号混入代码，编译器可能给出类似提示：</p>
+<p>expected ‘;’ before ‘}’ token</p>
+<p>或者：</p>
+<p>stray ‘\xxx’ in program</p>
+<p>不同编译器的提示可能不同。有的会直接指出某个字符无法识别，有的会把错误定位到下一行，甚至出现一连串连锁报错。</p>
+<p>因此，看到报错时不要只盯着最后一行。真正的错误可能出现在前面某个括号、引号或分号上。</p>
+<p>我的排查流程</p>
+<p>后来我形成了一个比较稳定的排查顺序：</p>
+<p>先看行号：找到编译器提示的位置；</p>
+<p>检查当前行：看括号、引号、分号、逗号是否为英文符号；</p>
+<p>检查上一行：有时候当前行只是被前面的错误牵连；</p>
+<p>检查配对关系：()、{}、”” 是否成对出现；</p>
+<p>检查语句结尾：变量定义、函数调用和 printf 等语句是否缺少分号；</p>
+<p>一次只改一处：修改后重新编译，确认错误是否减少；</p>
+<p>看不懂就复制完整报错：借助 AI 解释错误类型，再回到代码中验证。</p>
+<p>AI 可以帮助我理解报错信息，也可以给出可能的修复方向，但我不能只复制答案。因为如果不理解错误为什么发生，下一次遇到同样的问题，仍然会卡住。</p>
+<p>一个容易混淆的细节</p>
+<p>字符串里的中文通常不是问题。例如：</p>
+<p>printf(“你好，世界！\n”);</p>
+<p>这里的中文文字和中文标点位于引号内部，是字符串内容，编译器一般不会把它们当成代码符号。</p>
+<p>真正容易出错的是引号外面的语法符号：</p>
+<p>printf(“你好，世界！”);</p>
+<p>注意：</p>
+<p>字符串内部的中文可以保留；</p>
+<p>字符串外部的引号、括号、分号必须是英文半角。</p>
+<p>五、我最容易犯的两类错误</p>
+<ol>
+<li>符号错误：看起来一样，其实不一样</li>
+</ol>
+<p>中文符号和英文符号在屏幕上可能非常相似，但计算机区分得很清楚。</p>
+<p>中文圆括号 （） 对应英文圆括号 ()；</p>
+<p>中文双引号 “” 对应英文双引号 “”；</p>
+<p>中文分号 ； 对应英文分号 ;；</p>
+<p>中文逗号 ， 对应英文逗号 ,；</p>
+<p>中文等号 ＝ 对应英文等号 &#x3D;；</p>
+<p>中文花括号 ｛｝ 对应英文花括号 {}。</p>
+<p>我现在写代码时，会尽量先确认输入法处于英文状态。写完一段后，再专门检查：</p>
+<p>每个 printf 后面有没有英文括号；</p>
+<p>字符串两边是不是英文双引号；</p>
+<p>每条语句末尾有没有英文分号；</p>
+<p>函数名、变量名和关键字之间有没有空格。</p>
+<p>这个过程看起来很基础，但它能避免大量毫无意义的报错。</p>
+<ol start="2">
+<li>逻辑错误：程序能运行，但结果不对</li>
+</ol>
+<p>语法错误会被编译器直接指出，逻辑错误却不一定会报错。</p>
+<p>例如，代码可以正常编译，也能正常运行，但输出结果和预期不同。这时候编译器不会提醒你“你的思路错了”，因为从语法角度看，程序没有问题。</p>
+<p>我目前遇到的逻辑问题主要包括：</p>
+<p>条件判断写反；</p>
+<p>循环次数多一次或少一次；</p>
+<p>变量没有正确初始化；</p>
+<p>输入顺序和计算顺序不一致；</p>
+<p>数组下标越界；</p>
+<p>没有考虑边界数据；</p>
+<p>把赋值和判断相等混淆。</p>
+<p>比如，在两数求和的练习中：</p>
+<p>#include &lt;stdio.h&gt;</p>
+<p>int main(void)</p>
+<p>{</p>
+<p>  int a, b;</p>
+<p>  printf(“请输入两个整数：”);</p>
+<p>  scanf(“%d %d”, &amp;a, &amp;b);</p>
+<p>  printf(“它们的和是：%d\n”, a + b);</p>
+<p>  return 0;</p>
+<p>}</p>
+<p>如果输入：</p>
+<p>3 5</p>
+<p>预期输出是：</p>
+<p>它们的和是：8</p>
+<p>但如果 scanf 中漏写了 &amp;，或者把 %d 写成了其他格式，程序就可能读取不到正确的数据。</p>
+<p>再比如判断奇偶：</p>
+<p>#include &lt;stdio.h&gt;</p>
+<p>int main(void)</p>
+<p>{</p>
+<p>  int n;</p>
+<p>  printf(“请输入一个整数：”);</p>
+<p>  scanf(“%d”, &amp;n);</p>
+<p>  if (n % 2 &#x3D;&#x3D; 0)</p>
+<p>  {</p>
+<p>​    printf(“这是偶数\n”);</p>
+<p>  }</p>
+<p>  else</p>
+<p>  {</p>
+<p>​    printf(“这是奇数\n”);</p>
+<p>  }</p>
+<p>  return 0;</p>
+<p>}</p>
+<p>这里最容易混淆的是：</p>
+<p>n &#x3D; 2</p>
+<p>和：</p>
+<p>n &#x3D;&#x3D; 2</p>
+<p>前者是赋值，把 2 放进变量 n；后者是判断 n 是否等于 2。如果在 if 中写成单个等号，程序的判断逻辑就可能完全改变。</p>
+<p>排查逻辑错误的方法</p>
+<p>遇到“能运行但结果不对”的情况，我会把程序拆成几步检查：</p>
+<p>输入是否正确：scanf 有没有成功读取数据；</p>
+<p>中间变量是否正确：计算过程中变量的值有没有变化；</p>
+<p>判断条件是否正确：大于、小于、等于、取余是否符合题意；</p>
+<p>循环边界是否正确：循环从哪里开始，到哪里结束；</p>
+<p>输出格式是否正确：有没有多输出空格、换行或提示文字。</p>
+<p>必要时，可以在关键位置加入 printf，观察变量在每一步的实际值。例如：</p>
+<p>printf(“a &#x3D; %d, b &#x3D; %d\n”, a, b);</p>
+<p>这相当于给程序装上一个观察窗口。虽然会多输出一些内容，但能帮助我确认问题到底发生在输入、计算还是输出阶段。</p>
+<p>六、头歌平台：本地能跑，不代表一定通过</p>
+<p>头歌平台和本地编译器的检查方式不完全一样。</p>
+<p>在本地，我可能只需要看到程序输出正确；但在头歌上，平台会把程序输出和标准答案进行比较。即使结果数值正确，只要多了一个空格、少了一个换行，或者输出了题目没有要求的提示语，也可能无法通过。</p>
+<p>例如，题目只要求输出计算结果：</p>
+<p>printf(“%d\n”, a + b);</p>
+<p>就不应该额外写：</p>
+<p>printf(“请输入两个整数：”);</p>
+<p>因为平台可能把提示文字也当成程序输出的一部分。</p>
+<p>头歌上还需要注意：</p>
+<p>输入输出格式必须和题目完全一致；</p>
+<p>不要随意修改平台规定的 Begin 和 End 区域；</p>
+<p>变量类型要符合题目要求；</p>
+<p>要考虑 0、负数、最大值等边界情况；</p>
+<p>如果题目要求保留小数，就不能简单使用整数格式输出；</p>
+<p>本地测试通过后，还要检查平台的隐藏测试用例。</p>
+<p>这也是编程学习中很重要的一点：程序不仅要“看起来对”，还要在规定的输入、格式和边界条件下稳定运行。</p>
+<p>七、寒假里的学习进度</p>
+<p>寒假期间，我已经开始学习 C 语言，也接触了 Python。</p>
+<p>目前已经练习过的内容包括：</p>
+<p>基础输入输出；</p>
+<p>变量和数据类型；</p>
+<p>分支判断；</p>
+<p>循环；</p>
+<p>数组；</p>
+<p>一些基础算法题和编程作业。</p>
+<p>但文件操作部分学得还比较浅。我知道文件可以用来保存数据，也知道程序结束后普通变量中的数据会消失，但对于文件打开、读取、写入、关闭以及文件指针的具体使用，还需要继续练习。</p>
+<p>接下来我希望把学习内容真正串起来：</p>
+<p>把基础题从“能写出来”提升到“能稳定通过”；</p>
+<p>加强循环边界、数组下标、输入输出格式和边界数据的检查；</p>
+<p>继续学习函数、结构体和文件操作；</p>
+<p>开始接触数据结构与算法；</p>
+<p>把每一次报错、修复和复盘整理成博客文章。</p>
+<p>我不想只追求“代码能运行”，更希望理解每一行代码为什么这样写，以及错误为什么会发生。</p>
+<p>八、为什么一个 Hello World 值得记录</p>
+<p>现在回头看，Hello, World! 是一个非常简单的程序。它没有算法难度，也没有复杂的业务逻辑。</p>
+<p>但它是一条完整链路的起点。</p>
+<p>从源代码到可执行程序，再到控制台输出，每一步都可能出现问题。环境变量、编译器路径、文件编码、输入法、符号格式、运行窗口和平台判题规则，都可能成为初学者的关卡。</p>
+<p>我仍然会把英文符号写成中文，也仍然会出现逻辑错误。但和刚开始相比，我已经不再看到报错就想放弃。</p>
+<p>我开始习惯先看行号，再看错误类型；先检查符号和括号，再检查变量和逻辑；如果自己排查不出来，就把完整报错交给 AI 辅助分析，然后回到代码中验证。</p>
+<p>编程不是一次写对，而是在一次次报错中，慢慢知道错误出在哪里。</p>
+<p>那个黑色窗口里的一行 Hello, World!，也许只是一个很小的开始。但对我来说，它像是江湖路上的第一块石碑：</p>
+<p>代码已经落笔，江湖才刚刚开场。</p>
+<p>——東野安</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy2z1apz0001m0uo8e4r5vim" data-title="" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/25/opening/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">开卷帖：欢迎来到東野安的代码江湖</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" style="font-size: 10px;">个人成长</a> <a href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" style="font-size: 10px;">代码江湖</a> <a href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" style="font-size: 10px;">博客开篇</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/25/c-env-setup/">(no title)</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/25/opening/">开卷帖：欢迎来到東野安的代码江湖</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 陈麒安<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">山门</a>
+  
+    <a href="/archives/" class="mobile-nav-link">江湖档案</a>
+  
+    <a href="/categories/" class="mobile-nav-link">武学分类</a>
+  
+    <a href="/tags/" class="mobile-nav-link">招式标签</a>
+  
+    <a href="/about/" class="mobile-nav-link">作者小传</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
