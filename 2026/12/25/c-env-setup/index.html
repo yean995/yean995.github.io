@@ -141,7 +141,7 @@
 <li>代码无法编译，出现报错，却不知道错误究竟在哪里。</li>
 </ol>
 <h2 id="二、第一次写-Hello-World"><a href="#二、第一次写-Hello-World" class="headerlink" title="二、第一次写 Hello World"></a>二、第一次写 Hello World</h2><p>我第一次成功运行的代码非常简单：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;Hello, World!\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;Hello, World!\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p>它没有复杂的算法，也没有漂亮的界面。它只是告诉计算机：</p>
 <blockquote>
@@ -163,19 +163,19 @@
 <p>程序执行完 <code>printf</code> 后，会继续执行 <code>return 0;</code>，然后正常结束。控制台窗口在程序结束后自动关闭，所以我们看到的结果只是一闪而过。</p>
 <p>这就像你让一个人把一句话念出来，他念完以后立刻转身离开。你不是没有听见，而是他离开得太快，来不及确认。</p>
 <h3 id="解决方法一：在程序末尾等待输入"><a href="#解决方法一：在程序末尾等待输入" class="headerlink" title="解决方法一：在程序末尾等待输入"></a>解决方法一：在程序末尾等待输入</h3><p>可以在 <code>return 0;</code> 前加入 <code>getchar()</code>：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;Hello, World!\n&quot;</span>);</span><br><span class="line">    getchar();</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;Hello, World!\n&quot;</span>);</span><br><span class="line">    getchar();</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p><code>getchar()</code> 的作用是读取一个字符。程序执行到这里时会停下来，等待我输入内容。只要不按下回车，控制台窗口就不会立刻关闭。</p>
 <p>运行后，我可以先看到：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Hello, World!</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">Hello, World!</span><br></pre></td></tr></table></figure>
 
 <p>然后按下回车，程序才结束。</p>
 <h3 id="解决方法二：在终端中运行程序"><a href="#解决方法二：在终端中运行程序" class="headerlink" title="解决方法二：在终端中运行程序"></a>解决方法二：在终端中运行程序</h3><p>也可以打开终端，进入程序所在目录，直接运行生成的可执行文件。这样即使程序结束，终端仍然保留，输出也不会随着窗口关闭而消失。</p>
 <p>在 Windows 的 CMD 中，大致流程是：</p>
-<figure class="highlight bat"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gcc hello.c -o hello</span><br><span class="line">hello.exe</span><br></pre></td></tr></table></figure>
+<figure class="highlight bat"><table><tr><td class="code"><pre><span class="line">gcc hello.c -o hello</span><br><span class="line">hello.exe</span><br></pre></td></tr></table></figure>
 
 <p>如果使用的是 Git Bash，则可以写成：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gcc hello.c <span class="attr">-o</span> hello</span><br><span class="line">./hello</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">gcc hello.c <span class="attr">-o</span> hello</span><br><span class="line">./hello</span><br></pre></td></tr></table></figure>
 
 <h3 id="这一关真正教会我的事"><a href="#这一关真正教会我的事" class="headerlink" title="这一关真正教会我的事"></a>这一关真正教会我的事</h3><p>“窗口一闪而过”并不是一个高深的问题，但它会让初学者产生一种错觉：程序是不是根本没有运行？</p>
 <p>排查问题时，不能只看表面现象。先判断程序是报错退出，还是正常执行完毕后关闭。如果没有报错，而且输出已经出现，那么问题可能只是窗口关闭得太快。</p>
@@ -191,18 +191,18 @@
 </ul>
 <h3 id="最常见的问题：英文符号写成中文"><a href="#最常见的问题：英文符号写成中文" class="headerlink" title="最常见的问题：英文符号写成中文"></a>最常见的问题：英文符号写成中文</h3><p>我最容易犯的错误之一，就是把英文半角符号写成中文全角符号。</p>
 <p>例如，本来应该写：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;Hello, World!&quot;</span>);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;Hello, World!&quot;</span>);</span><br></pre></td></tr></table></figure>
 
 <p>但如果输入法没有切换，就可能写成：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>（“Hello, World!”）；</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>（“Hello, World!”）；</span><br></pre></td></tr></table></figure>
 
 <p>这里的括号、引号和分号都是中文符号。C 语言编译器只认识英文半角符号，因此会认为代码语法不正确。</p>
 <p>这就像你把一封中文信交给一个只认识英文标点的人。文字也许还能猜，但标点一旦不对，他就无法判断句子在哪里开始、在哪里结束。</p>
 <h3 id="可能出现的报错"><a href="#可能出现的报错" class="headerlink" title="可能出现的报错"></a>可能出现的报错</h3><p>如果中文符号混入代码，编译器可能给出类似提示：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">expected &#x27;;&#x27; before &#x27;&#125;&#x27; token</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">expected &#x27;;&#x27; before &#x27;&#125;&#x27; token</span><br></pre></td></tr></table></figure>
 
 <p>或者：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">stray &#x27;\xxx&#x27; in program</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">stray &#x27;\xxx&#x27; in program</span><br></pre></td></tr></table></figure>
 
 <p>不同编译器的提示可能不同。有的会直接指出某个字符无法识别，有的会把错误定位到下一行，甚至出现一连串连锁报错。</p>
 <p>因此，看到报错时不要只盯着最后一行。真正的错误可能出现在前面某个括号、引号或分号上。</p>
@@ -218,11 +218,11 @@
 </ol>
 <p>AI 可以帮助我理解报错信息，也可以给出可能的修复方向，但我不能只复制答案。因为如果不理解错误为什么发生，下一次遇到同样的问题，仍然会卡住。</p>
 <h3 id="一个容易混淆的细节"><a href="#一个容易混淆的细节" class="headerlink" title="一个容易混淆的细节"></a>一个容易混淆的细节</h3><p>字符串里的中文通常不是问题。例如：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;你好，世界！\n&quot;</span>);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;你好，世界！\n&quot;</span>);</span><br></pre></td></tr></table></figure>
 
 <p>这里的中文文字和中文标点位于引号内部，是字符串内容，编译器一般不会把它们当成代码符号。</p>
 <p>真正容易出错的是引号外面的语法符号：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;你好，世界！&quot;</span>);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;你好，世界！&quot;</span>);</span><br></pre></td></tr></table></figure>
 
 <p>注意：</p>
 <ul>
@@ -259,23 +259,23 @@
 <li>把赋值和判断相等混淆。</li>
 </ul>
 <p>比如，在两数求和的练习中：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a, b;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入两个整数：&quot;</span>);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d %d&quot;</span>, &amp;a, &amp;b);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;它们的和是：%d\n&quot;</span>, a + b);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a, b;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入两个整数：&quot;</span>);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d %d&quot;</span>, &amp;a, &amp;b);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;它们的和是：%d\n&quot;</span>, a + b);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p>如果输入：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">3 5</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">3 5</span><br></pre></td></tr></table></figure>
 
 <p>预期输出是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">它们的和是：8</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">它们的和是：8</span><br></pre></td></tr></table></figure>
 
 <p>但如果 <code>scanf</code> 中漏写了 <code>&amp;</code>，或者把 <code>%d</code> 写成了其他格式，程序就可能读取不到正确的数据。</p>
 <p>再比如判断奇偶：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> n;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入一个整数：&quot;</span>);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;n);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (n % <span class="number">2</span> == <span class="number">0</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;这是偶数\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;这是奇数\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> n;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入一个整数：&quot;</span>);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;n);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (n % <span class="number">2</span> == <span class="number">0</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;这是偶数\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;这是奇数\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p>这里最容易混淆的是：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">n = <span class="number">2</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line">n = <span class="number">2</span></span><br></pre></td></tr></table></figure>
 
 <p>和：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">n == <span class="number">2</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line">n == <span class="number">2</span></span><br></pre></td></tr></table></figure>
 
 <p>前者是赋值，把 <code>2</code> 放进变量 <code>n</code>；后者是判断 <code>n</code> 是否等于 <code>2</code>。如果在 <code>if</code> 中写成单个等号，程序的判断逻辑就可能完全改变。</p>
 <h3 id="排查逻辑错误的方法"><a href="#排查逻辑错误的方法" class="headerlink" title="排查逻辑错误的方法"></a>排查逻辑错误的方法</h3><p>遇到“能运行但结果不对”的情况，我会把程序拆成几步检查：</p>
@@ -287,16 +287,16 @@
 <li><strong>输出格式是否正确</strong>：有没有多输出空格、换行或提示文字。</li>
 </ol>
 <p>必要时，可以在关键位置加入 <code>printf</code>，观察变量在每一步的实际值。例如：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;a = %d, b = %d\n&quot;</span>, a, b);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;a = %d, b = %d\n&quot;</span>, a, b);</span><br></pre></td></tr></table></figure>
 
 <p>这相当于给程序装上一个观察窗口。虽然会多输出一些内容，但能帮助我确认问题到底发生在输入、计算还是输出阶段。</p>
 <h2 id="六、头歌平台：本地能跑，不代表一定通过"><a href="#六、头歌平台：本地能跑，不代表一定通过" class="headerlink" title="六、头歌平台：本地能跑，不代表一定通过"></a>六、头歌平台：本地能跑，不代表一定通过</h2><p>头歌平台和本地编译器的检查方式不完全一样。</p>
 <p>在本地，我可能只需要看到程序输出正确；但在头歌上，平台会把程序输出和标准答案进行比较。即使结果数值正确，只要多了一个空格、少了一个换行，或者输出了题目没有要求的提示语，也可能无法通过。</p>
 <p>例如，题目只要求输出计算结果：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a + b);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a + b);</span><br></pre></td></tr></table></figure>
 
 <p>就不应该额外写：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;请输入两个整数：&quot;</span>);</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;请输入两个整数：&quot;</span>);</span><br></pre></td></tr></table></figure>
 
 <p>因为平台可能把提示文字也当成程序输出的一部分。</p>
 <p>头歌上还需要注意：</p>
@@ -344,7 +344,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3sonix0003bouog0rfdb5k" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3t1aoy00078guobp6y647z" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
