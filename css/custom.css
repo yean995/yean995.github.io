@@ -144,3 +144,537 @@ code {
 .highlight .line br {
   display: none;
 }
+
+/* ===== 全屏开场 Hero ===== */
+.hero-screen {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 520px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1110;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  animation: heroZoom 18s ease-out forwards;
+}
+
+.hero-mask {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 10, 10, 0.38) 0%, rgba(4, 10, 10, 0.18) 42%, rgba(4, 10, 10, 0.68) 100%),
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(90vw, 980px);
+  text-align: center;
+  color: #f4f1e8;
+  padding: 0 24px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+.hero-kicker {
+  font-size: 13px;
+  letter-spacing: 0.34em;
+  color: rgba(232, 221, 188, 0.82);
+  margin-bottom: 22px;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(34px, 6.2vw, 72px);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hero-subtitle {
+  margin: 20px 0 0;
+  font-size: clamp(15px, 2.2vw, 22px);
+  letter-spacing: 0.18em;
+  color: rgba(244, 241, 232, 0.88);
+}
+
+.hero-socials {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.hero-socials a {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #f4f1e8;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.hero-socials a:hover {
+  transform: translateY(-3px);
+  background: rgba(214, 184, 116, 0.22);
+  border-color: rgba(232, 205, 142, 0.65);
+}
+
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-scroll span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+  border-right: 2px solid rgba(255, 255, 255, 0.86);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.86);
+  transform: rotate(45deg);
+  animation: heroArrow 1.8s ease-in-out infinite;
+}
+
+@keyframes heroZoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1.02); }
+}
+
+@keyframes heroArrow {
+  0%, 100% { opacity: 0.45; translate: 0 0; }
+  50% { opacity: 1; translate: 0 7px; }
+}
+
+@media (max-width: 768px) {
+  .hero-screen {
+    min-height: 100svh;
+  }
+
+  .hero-bg {
+    background-position: center 45%;
+  }
+
+  .hero-content {
+    padding: 0 20px;
+  }
+
+  .hero-kicker {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    letter-spacing: 0.05em;
+  }
+
+  .hero-subtitle {
+    margin-top: 16px;
+    letter-spacing: 0.12em;
+  }
+
+  .hero-socials {
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .hero-socials a {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hero-scroll {
+    bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg,
+  .hero-scroll span {
+    animation: none;
+  }
+}
+
+
+/* ===== Hero 布局修复：使用首页路径，不依赖 body.home ===== */
+body[data-home="1"] #container {
+  position: relative;
+}
+
+body[data-home="1"] #wrap {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-home="1"] #header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-home="1"] #header .navbar,
+body[data-home="1"] #header .nav {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-home="1"] #header .logo,
+body[data-home="1"] #header .nav a {
+  color: #f4f1e8 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+body[data-home="1"] .hero-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100svh;
+}
+
+body[data-home="1"] #main {
+  position: relative;
+  z-index: 1;
+  padding-top: 100vh;
+  padding-top: 100dvh;
+}
+
+body[data-home="1"] #main .banner {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  body[data-home="1"] #main {
+    padding-top: 100svh;
+  }
+
+  body[data-home="1"] #header {
+    padding-top: 10px;
+  }
+}
+
+
+/* ===== 已验证的 Hero 层级修复 ===== */
+/* Hero 放在 #wrap 之上，避免被 Landscape 容器盖住 */
+.hero-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+}
+
+/* 首页隐藏 Landscape 自带横幅和重复标题 */
+#wrap {
+  background: transparent !important;
+  z-index: 1 !important;
+}
+
+#header {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10 !important;
+  height: 64px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+}
+
+#header-outer {
+  height: 64px !important;
+}
+
+#header-title,
+#banner {
+  display: none !important;
+}
+
+#main {
+  padding-top: 100vh !important;
+  padding-top: 100dvh !important;
+}
+
+@media (max-width: 768px) {
+  #header {
+    height: 56px !important;
+  }
+
+  #header-outer {
+    height: 56px !important;
+  }
+
+  #main {
+    padding-top: 100svh !important;
+  }
+}
+
+
+/* ===== Hero 视觉美化 v2 ===== */
+/* 首屏背景：增加暗角、渐变和轻微呼吸感，不遮挡图片主体 */
+.hero-screen {
+  background: #08100d !important;
+}
+
+.hero-bg {
+  transform: scale(1.035);
+  animation: hero-bg-breathe 18s ease-in-out infinite alternate;
+  filter: saturate(0.92) contrast(1.08) brightness(0.82);
+}
+
+.hero-mask {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.34) 48%, rgba(0,0,0,0.72) 100%),
+    linear-gradient(180deg, rgba(4,8,7,0.42) 0%, rgba(4,8,7,0.12) 38%, rgba(4,8,7,0.58) 100%) !important;
+}
+
+@keyframes hero-bg-breathe {
+  from { transform: scale(1.025) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-0.8%, -0.6%, 0); }
+}
+
+/* 标题区域：用柔和文字阴影和渐变提高可读性 */
+.hero-content {
+  width: min(92vw, 980px);
+  padding: 24px 20px;
+  animation: hero-content-in 1.1s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes hero-content-in {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-kicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  color: rgba(235, 224, 196, 0.88);
+  font-size: 13px;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  font-weight: 500;
+}
+
+.hero-kicker::before,
+.hero-kicker::after {
+  content: "";
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(218, 190, 128, 0.85));
+}
+
+.hero-kicker::after {
+  background: linear-gradient(90deg, rgba(218, 190, 128, 0.85), transparent);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(42px, 7.2vw, 86px);
+  line-height: 1.12;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  font-weight: 700;
+  color: #f5efe1;
+  text-shadow:
+    0 2px 18px rgba(0,0,0,0.78),
+    0 0 34px rgba(0,0,0,0.55),
+    0 1px 0 rgba(255,255,255,0.16);
+}
+
+.hero-subtitle {
+  margin: 22px 0 0;
+  font-size: clamp(16px, 2.1vw, 23px);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  color: rgba(244, 238, 224, 0.9);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+}
+
+/* 社交按钮：玻璃质感、金色描边、悬停上浮 */
+.hero-socials {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 34px;
+}
+
+.hero-socials a {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(226, 202, 145, 0.48);
+  border-radius: 50%;
+  color: rgba(246, 239, 222, 0.92);
+  background: rgba(8, 14, 12, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition: transform .28s ease, background .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+.hero-socials a:hover {
+  transform: translateY(-4px);
+  color: #f4d99a;
+  border-color: rgba(244, 217, 154, 0.9);
+  background: rgba(42, 34, 20, 0.58);
+  box-shadow: 0 16px 34px rgba(0,0,0,0.36), 0 0 24px rgba(218,190,128,0.18);
+}
+
+.hero-socials svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 下滑按钮：更细、更有呼吸感 */
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.hero-scroll span {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 1px;
+  height: 38px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(245,239,225,0.15), rgba(245,239,225,0.88));
+  overflow: hidden;
+}
+
+.hero-scroll span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #f4d99a);
+  animation: hero-scroll-line 2.1s ease-in-out infinite;
+}
+
+.hero-scroll::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid rgba(245,239,225,0.82);
+  border-bottom: 1.5px solid rgba(245,239,225,0.82);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes hero-scroll-line {
+  0% { top: -100%; }
+  55%, 100% { top: 100%; }
+}
+
+/* 文章页保留 Landscape 导航，但改成半透明悬浮，避免旧横幅突兀 */
+body:not(.hero-home) #header {
+  background: rgba(18, 24, 22, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+body:not(.hero-home) #banner {
+  opacity: 0.18;
+}
+
+@media (max-width: 768px) {
+  .hero-content {
+    width: 94vw;
+    padding: 18px 10px;
+  }
+
+  .hero-kicker {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .hero-kicker::before,
+  .hero-kicker::after {
+    width: 24px;
+  }
+
+  .hero-title {
+    letter-spacing: 0.08em;
+    text-indent: 0.08em;
+  }
+
+  .hero-subtitle {
+    margin-top: 16px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+
+  .hero-socials {
+    margin-top: 26px;
+  }
+
+  .hero-socials a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hero-scroll {
+    bottom: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg,
+  .hero-content,
+  .hero-scroll span::after {
+    animation: none !important;
+  }
+}
