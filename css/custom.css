@@ -1,93 +1,112 @@
-#bg-video {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-  z-index: -3;
-  pointer-events: none;
-}
-
-#bg-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(7, 9, 15, 0.42) 0%,
-      rgba(7, 9, 15, 0.30) 45%,
-      rgba(7, 9, 15, 0.72) 100%
-    ),
-    radial-gradient(
-      circle at center,
-      rgba(0, 0, 0, 0.08) 0%,
-      rgba(0, 0, 0, 0.52) 100%
-    );
+/* 全局荷花背景 */
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #101820;
+  background-image: url("/images/background.jpg");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
 body {
-  background: #07090f;
-}
-
-#container,
-#wrap,
-#content,
-.main-inner,
-.article,
-.post,
-.widget {
   position: relative;
-  z-index: 1;
+  color: #2b2620;
 }
 
+/* 半透明遮罩，保证文字可读 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 15, 20, 0.42);
+  pointer-events: none;
+}
+
+/* 关键：移除秋山横幅的图片背景，只保留导航和标题 */
+#header,
+.header,
+.site-header,
+.header-inner,
+.header-wrapper,
+.banner,
+#banner,
+.banner-image,
+.cover,
+.hero,
+.top-banner,
+.header-bg,
+.background,
+.bg-image {
+  background-image: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 导航与标题文字保持清晰 */
 #header {
-  background: rgba(7, 9, 15, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(212, 175, 105, 0.22);
+  background: rgba(16, 24, 32, 0.28) !important;
+  backdrop-filter: blur(6px);
 }
 
-.article,
-.post,
-.widget {
-  background: rgba(17, 20, 30, 0.72) !important;
-  border: 1px solid rgba(212, 175, 105, 0.28);
-  border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+#header a,
+#header .navbar,
+#header .nav,
+#header .site-title,
+#header .site-subtitle {
+  color: #f7f1e6 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
-body,
-#content,
-.article,
-.post,
-.widget {
-  color: #e8e2d4;
+/* 文章、侧边栏玻璃卡片 */
+#content .article,
+#content .post,
+#content .archive,
+#content .category,
+#content .tag,
+#sidebar .widget,
+.sidebar-widget {
+  background: rgba(255, 252, 245, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18) !important;
+  backdrop-filter: blur(10px);
 }
 
+h1, h2, h3, h4, h5, h6,
 .article-title,
-.post-title,
-h1,
-h2,
-h3 {
-  color: #f4e6c8;
+.post-title {
+  color: #201812 !important;
 }
 
 a {
-  color: #d8b878;
+  color: #8a4b2a !important;
 }
 
 a:hover {
-  color: #f0d49a;
+  color: #b86b3d !important;
 }
 
-.highlight,
 pre,
 code {
-  background: rgba(5, 8, 14, 0.82) !important;
-  border: 1px solid rgba(212, 175, 105, 0.18);
-  border-radius: 8px;
+  background: rgba(18, 24, 32, 0.92) !important;
+  color: #e8e0d2 !important;
+  border-radius: 10px !important;
+}
+
+#footer {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    background-attachment: scroll;
+  }
 }
