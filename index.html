@@ -63,11 +63,15 @@
         
           <a class="main-nav-link" href="/archives/">江湖档案</a>
         
-          <a class="main-nav-link" href="/categories/">武学分类</a>
+          <a class="main-nav-link" href="/">首页</a>
         
-          <a class="main-nav-link" href="/tags/">招式标签</a>
+          <a class="main-nav-link" href="/archives/">归档</a>
         
-          <a class="main-nav-link" href="/about/">作者小传</a>
+          <a class="main-nav-link" href="/categories/">分类</a>
+        
+          <a class="main-nav-link" href="/tags/">标签</a>
+        
+          <a class="main-nav-link" href="/about/">关于</a>
         
       </nav>
       <nav id="sub-nav">
@@ -86,6 +90,405 @@
 
       <div class="outer">
         <section id="main">
+  
+    <article id="post-c-array-boundary" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-array-boundary/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T04:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>循环边界那篇解决的是“多跑一次还是少跑一次”的问题，这一篇要解决的是它的近亲：数组下标越界。</p>
+<p>数组是 C 语言里最常用的数据结构之一。它可以把一组同类型的数据连续放在一起，让我们通过下标快速访问。但数组也有一个很容易让人头疼的特点：编译器通常不会在你访问越界元素时立刻拦住你。</p>
+<p>有时程序看起来正常，有时结果突然变成奇怪的数字，有时直接崩溃，有时甚至会影响后面的变量。问题可能不在算法，而只是循环多走了一步。</p>
+<h2 id="一、数组下标从-0-开始"><a href="#一、数组下标从-0-开始" class="headerlink" title="一、数组下标从 0 开始"></a>一、数组下标从 0 开始</h2><p>假设定义：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>这个数组有 5 个元素，下标分别是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">a[0] = 10</span><br><span class="line">a[1] = 20</span><br><span class="line">a[2] = 30</span><br><span class="line">a[3] = 40</span><br><span class="line">a[4] = 50</span><br></pre></td></tr></table></figure>
+
+<p>也就是说，长度为 <code>n</code> 的数组，合法下标范围是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0 到 n - 1</span><br></pre></td></tr></table></figure>
+
+<p>对于 <code>a[5]</code>，合法下标是 <code>0、1、2、3、4</code>。<code>a[5]</code> 已经不在数组范围内。</p>
+<p>很多初学者会把“数组有 5 个元素”理解成“下标是 1 到 5”，于是写出：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= <span class="number">5</span>; i++)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a[i]);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的问题是：</p>
+<ul>
+<li><code>a[1]</code> 到 <code>a[4]</code> 是合法的；</li>
+<li><code>a[5]</code> 越界了；</li>
+<li><code>a[0]</code> 反而没有被输出。</li>
+</ul>
+<p>如果想遍历整个数组，更常见的写法是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a[i]);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意是 <code>i &lt; 5</code>，不是 <code>i &lt;= 5</code>。</p>
+<h2 id="二、为什么是-i-n，而不是-i"><a href="#二、为什么是-i-n，而不是-i" class="headerlink" title="二、为什么是 i &lt; n，而不是 i &lt;&#x3D; n"></a>二、为什么是 i &lt; n，而不是 i &lt;&#x3D; n</h2><p>可以把数组想象成一排有 <code>n</code> 个座位的长椅，座位编号从 <code>0</code> 开始：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">座位：0  1  2  ...  n-1</span><br></pre></td></tr></table></figure>
+
+<p>循环变量 <code>i</code> 从 <code>0</code> 开始，每次加一。当 <code>i</code> 等于 <code>n</code> 时，已经没有第 <code>n</code> 个座位了，所以循环必须停止。</p>
+<p>因此：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; i++)</span><br></pre></td></tr></table></figure>
+
+<p>表示 <code>i</code> 依次取：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0, 1, 2, ..., n - 1</span><br></pre></td></tr></table></figure>
+
+<p>一共执行 <code>n</code> 次。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt;= n; i++)</span><br></pre></td></tr></table></figure>
+
+<p>就会多执行一次，最后访问 <code>a[n]</code>。</p>
+<h2 id="三、越界访问不一定立刻报错"><a href="#三、越界访问不一定立刻报错" class="headerlink" title="三、越界访问不一定立刻报错"></a>三、越界访问不一定立刻报错</h2><p>下面这段代码访问了 <code>a[5]</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br><span class="line">    <span class="type">int</span> x = <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a[5] = %d\n&quot;</span>, a[<span class="number">5</span>]);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;x = %d\n&quot;</span>, x);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>a[5]</code> 已经超出数组范围，但程序可能仍然正常运行，并且输出一个看起来没有意义的数字。</p>
+<p>这是因为 C 语言允许程序直接访问内存，而越界访问的那块内存可能恰好是可读的。编译器不一定会检查每次下标是否合法，操作系统也不一定会马上阻止。</p>
+<p>可以把它理解成：数组旁边可能还有别的房间。你走错门，不一定立刻被拦住，但可能看到不属于自己的东西，甚至不小心改动别人的东西。</p>
+<h2 id="四、越界写比越界读更危险"><a href="#四、越界写比越界读更危险" class="headerlink" title="四、越界写比越界读更危险"></a>四、越界写比越界读更危险</h2><p>越界读取可能只是得到一个垃圾值，越界写入则可能修改其他变量。</p>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br><span class="line">    <span class="type">int</span> x = <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line">    a[<span class="number">5</span>] = <span class="number">999</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;x = %d\n&quot;</span>, x);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在某些内存布局下，<code>a[5]</code> 可能正好对应变量 <code>x</code> 的存储空间，于是 <code>x</code> 可能从 <code>100</code> 变成 <code>999</code>。</p>
+<p>但这不是必然发生的。变量在内存中的位置会受到编译器、编译选项和运行环境影响，所以不能依赖“越界后刚好修改某个变量”来判断程序是否正确。</p>
+<p>越界写可能导致：</p>
+<ul>
+<li>普通变量被意外修改；</li>
+<li>程序崩溃；</li>
+<li>数据损坏；</li>
+<li>某些环境下暂时没有异常，但换一台电脑或换一个编译器后突然出错。</li>
+</ul>
+<h2 id="五、数组长度不要靠猜"><a href="#五、数组长度不要靠猜" class="headerlink" title="五、数组长度不要靠猜"></a>五、数组长度不要靠猜</h2><p>如果数组长度写死为 <code>5</code>，循环里也写死 <code>5</code>，一旦修改数组长度，就很容易忘记同步修改循环条件。</p>
+<p>更稳妥的方式是使用 <code>sizeof</code> 计算数组元素个数：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br><span class="line">    <span class="type">int</span> n = <span class="keyword">sizeof</span>(a) / <span class="keyword">sizeof</span>(a[<span class="number">0</span>]);</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, a[i]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">sizeof</span>(a)</span><br></pre></td></tr></table></figure>
+
+<p>得到整个数组占用的字节数；</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">sizeof</span>(a[<span class="number">0</span>])</span><br></pre></td></tr></table></figure>
+
+<p>得到一个元素占用的字节数。两者相除，就能得到元素个数。</p>
+<p>但要注意，这个方法只适用于数组本身。如果数组作为函数参数传入，它会退化成指针，此时 <code>sizeof</code> 得到的是指针大小，而不是原数组大小。</p>
+<h2 id="六、函数传参时要同时传长度"><a href="#六、函数传参时要同时传长度" class="headerlink" title="六、函数传参时要同时传长度"></a>六、函数传参时要同时传长度</h2><p>错误写法：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">print_array</span><span class="params">(<span class="type">int</span> a[])</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> n = <span class="keyword">sizeof</span>(a) / <span class="keyword">sizeof</span>(a[<span class="number">0</span>]);</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, a[i]);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在函数内部，<code>a</code> 已经不是完整数组，而是指向首元素的指针。因此 <code>sizeof(a)</code> 通常得到的是指针占用的字节数，不能用来计算数组长度。</p>
+<p>正确做法是把数组长度作为另一个参数传入：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">print_array</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> n)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, a[i]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br><span class="line">    <span class="type">int</span> n = <span class="keyword">sizeof</span>(a) / <span class="keyword">sizeof</span>(a[<span class="number">0</span>]);</span><br><span class="line"></span><br><span class="line">    print_array(a, n);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>调用时，数组名会传递首元素地址，而 <code>n</code> 负责告诉函数一共有多少个元素。</p>
+<h2 id="七、查找元素时也要守住边界"><a href="#七、查找元素时也要守住边界" class="headerlink" title="七、查找元素时也要守住边界"></a>七、查找元素时也要守住边界</h2><p>在数组中查找某个值，最常见的问题是循环条件写成 <code>i &lt;= n</code>，或者找到后没有及时结束。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[] = &#123;<span class="number">3</span>, <span class="number">7</span>, <span class="number">9</span>, <span class="number">12</span>, <span class="number">15</span>&#125;;</span><br><span class="line">    <span class="type">int</span> n = <span class="keyword">sizeof</span>(a) / <span class="keyword">sizeof</span>(a[<span class="number">0</span>]);</span><br><span class="line">    <span class="type">int</span> target = <span class="number">9</span>;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line">    <span class="type">int</span> found = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[i] == target)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot;找到了，下标是 %d\n&quot;</span>, i);</span><br><span class="line">            found = <span class="number">1</span>;</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (!found)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;没有找到\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>i &lt; n</code> 保证不会访问 <code>a[n]</code>。<code>break</code> 用来在找到目标后提前结束循环；<code>found</code> 用来区分“找到了”和“循环结束仍未找到”。</p>
+<h2 id="八、访问下标前先判断范围"><a href="#八、访问下标前先判断范围" class="headerlink" title="八、访问下标前先判断范围"></a>八、访问下标前先判断范围</h2><p>如果下标来自输入、计算或其他函数，不能默认它一定合法。</p>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>&#125;;</span><br><span class="line">    <span class="type">int</span> index;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;index);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (index &gt;= <span class="number">0</span> &amp;&amp; index &lt; <span class="number">5</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;a[%d] = %d\n&quot;</span>, index, a[index]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;下标越界\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>判断条件：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">index &gt;= <span class="number">0</span> &amp;&amp; index &lt; <span class="number">5</span></span><br></pre></td></tr></table></figure>
+
+<p>表示下标必须同时满足：</p>
+<ul>
+<li>不小于 <code>0</code>；</li>
+<li>小于数组长度 <code>5</code>。</li>
+</ul>
+<p>如果输入 <code>-1</code> 或 <code>5</code>，程序会进入 <code>else</code>，而不是访问非法位置。</p>
+<h2 id="九、字符串数组的越界更隐蔽"><a href="#九、字符串数组的越界更隐蔽" class="headerlink" title="九、字符串数组的越界更隐蔽"></a>九、字符串数组的越界更隐蔽</h2><p>字符数组除了要保存字符，还要保存字符串结束符 <code>\0</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">6</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>hello</code> 有 5 个字符，加上末尾的 <code>\0</code>，一共需要 6 个位置。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">5</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>空间就不够了。编译器可能会警告，因为字符串结束符没有地方存放。</p>
+<p>使用 <code>scanf(&quot;%s&quot;, str)</code> 时也存在风险：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">10</span>];</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br></pre></td></tr></table></figure>
+
+<p>如果输入的内容超过 9 个字符，就可能写入数组之外。更安全的写法是限制读取长度：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%9s&quot;</span>, str);</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>9</code> 要比数组长度少 <code>1</code>，因为还要给 <code>\0</code> 留位置。</p>
+<h2 id="十、我总结的检查清单"><a href="#十、我总结的检查清单" class="headerlink" title="十、我总结的检查清单"></a>十、我总结的检查清单</h2><p>以后写数组循环时，我会检查这几件事：</p>
+<ol>
+<li>数组长度是多少，合法下标是否为 <code>0</code> 到 <code>n - 1</code>；</li>
+<li>循环条件是 <code>i &lt; n</code>，还是误写成了 <code>i &lt;= n</code>；</li>
+<li>下标是否可能为负数；</li>
+<li>下标是否可能等于数组长度；</li>
+<li>数组作为函数参数时，是否额外传入了长度；</li>
+<li>字符串是否预留了 <code>\0</code>；</li>
+<li><code>scanf</code> 读取字符串时是否限制了长度；</li>
+<li>越界后是否只是“碰巧没报错”，不能因此认为代码正确。</li>
+</ol>
+<p>数组越界最麻烦的地方，是它不一定立刻报错。程序可能在本机正常，在另一个环境却崩溃；也可能输出的数字看起来合理，但实际上已经读取了错误的内存。</p>
+<p>所以，边界条件不能靠运行结果碰运气。<code>i &lt; n</code>、<code>index &gt;= 0 &amp;&amp; index &lt; n</code>、字符串预留结束符，这些不是多余的检查，而是在给程序划定安全范围。</p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>输入 <code>n</code> 个整数，求它们的最大值和最小值。注意 <code>n</code> 不能为 <code>0</code>，并且循环条件要使用 <code>i &lt; n</code>。</li>
+<li>输入一个下标，输出数组中对应位置的值；如果下标非法，输出 <code>Index out of range</code>。</li>
+<li>定义一个长度为 <code>10</code> 的字符数组，使用 <code>scanf</code> 读取字符串，并检查输入是否可能超过数组容量。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-array-boundary/" data-id="cmy3scy3z00023kuoenn0d5gr" data-title="【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-c-scanf-printf" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-scanf-printf/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T03:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/26/c-scanf-printf/">【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>写完循环边界之后，我发现自己又卡在了另一个地方：程序能编译，也能运行，但输入的数据就是读不进去，或者输出格式和题目要求差了一个空格、一个换行。</p>
+<p>后来我才明白，<code>scanf</code> 和 <code>printf</code> 并不是简单的“输入一个数、输出一个数”。它们更像是两个严格的翻译官：你给它们什么格式，它们就按照什么格式处理。格式写错一个字符，程序可能不会立刻报错，但结果会悄悄偏离题目要求。</p>
+<p>这一篇就把我在输入输出里踩过的坑整理清楚。</p>
+<h2 id="一、先记住最基础的两个函数"><a href="#一、先记住最基础的两个函数" class="headerlink" title="一、先记住最基础的两个函数"></a>一、先记住最基础的两个函数</h2><p><code>printf</code> 负责把数据输出到屏幕，<code>scanf</code> 负责从键盘读取数据。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;请输入一个整数：&quot;</span>);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;你输入的是：%d\n&quot;</span>, a);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>运行后，如果输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">123</span><br></pre></td></tr></table></figure>
+
+<p>程序会输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">请输入一个整数：你输入的是：123</span><br></pre></td></tr></table></figure>
+
+<p>这里有两个重点：</p>
+<ul>
+<li><code>%d</code> 是整数的格式占位符；</li>
+<li><code>&amp;a</code> 表示变量 <code>a</code> 的地址，<code>scanf</code> 需要知道把读到的数据放到哪里。</li>
+</ul>
+<p>很多初学者会写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, a);</span><br></pre></td></tr></table></figure>
+
+<p>这是错误的。<code>a</code> 是变量里的值，而 <code>scanf</code> 需要的是变量的地址，所以必须写成 <code>&amp;a</code>。</p>
+<p>可以把 <code>&amp;a</code> 理解成“把 <code>a</code> 这个盒子的位置告诉 <code>scanf</code>”。如果只给它盒子里的数字，它不知道应该把数据放到哪里。</p>
+<h2 id="二、printf-里的格式符"><a href="#二、printf-里的格式符" class="headerlink" title="二、printf 里的格式符"></a>二、printf 里的格式符</h2><p><code>printf</code> 的基本形式是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;格式字符串&quot;</span>, 变量列表);</span><br></pre></td></tr></table></figure>
+
+<p>格式字符串中，普通字符会原样输出，<code>%</code> 开头的占位符会被后面的变量替换。</p>
+<p>常用格式符如下：</p>
+<ul>
+<li><code>%d</code>：输出十进制整数</li>
+<li><code>%f</code>：输出 <code>float</code> 类型的小数</li>
+<li><code>%lf</code>：输出 <code>double</code> 类型的小数</li>
+<li><code>%c</code>：输出单个字符</li>
+<li><code>%s</code>：输出字符串</li>
+<li><code>%x</code>：输出十六进制整数</li>
+<li><code>%%</code>：输出一个真正的百分号</li>
+</ul>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> age = <span class="number">18</span>;</span><br><span class="line">    <span class="type">double</span> score = <span class="number">92.5</span>;</span><br><span class="line">    <span class="type">char</span> grade = <span class="string">&#x27;A&#x27;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;年龄：%d\n&quot;</span>, age);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;成绩：%.1f\n&quot;</span>, score);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;等级：%c\n&quot;</span>, grade);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;正确率：%d%%\n&quot;</span>, <span class="number">90</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出结果：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">年龄：18</span><br><span class="line">成绩：92.5</span><br><span class="line">等级：A</span><br><span class="line">正确率：90%</span><br></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li><code>%.1f</code> 表示保留一位小数；</li>
+<li><code>\n</code> 表示换行；</li>
+<li><code>%%</code> 不是格式符，而是用来输出一个 <code>%</code>。</li>
+</ul>
+<h2 id="三、printf-里的宽度和对齐"><a href="#三、printf-里的宽度和对齐" class="headerlink" title="三、printf 里的宽度和对齐"></a>三、printf 里的宽度和对齐</h2><p>题目经常要求输出固定宽度，例如每个数字占 5 个字符，或者保留两位小数。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a = <span class="number">12</span>;</span><br><span class="line">    <span class="type">int</span> b = <span class="number">345</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%5d\n&quot;</span>, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%5d\n&quot;</span>, b);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%-5d\n&quot;</span>, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%05d\n&quot;</span>, a);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出结果：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">   12</span><br><span class="line">  345</span><br><span class="line">12   </span><br><span class="line">00012</span><br></pre></td></tr></table></figure>
+
+<p>逐个解释：</p>
+<ul>
+<li><code>%5d</code>：至少占 5 个字符，默认右对齐，左边补空格；</li>
+<li><code>%-5d</code>：至少占 5 个字符，左对齐，右边补空格；</li>
+<li><code>%05d</code>：至少占 5 个字符，左边补 <code>0</code>。</li>
+</ul>
+<p>这里的 <code>5</code> 是最小宽度，不是限制最大位数。如果数字本身超过 5 位，它仍然会完整输出。</p>
+<h2 id="四、scanf-为什么需要"><a href="#四、scanf-为什么需要" class="headerlink" title="四、scanf 为什么需要 &amp;"></a>四、scanf 为什么需要 &amp;</h2><p>这是我最容易漏掉的地方。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a;</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;a);</span><br></pre></td></tr></table></figure>
+
+<p><code>scanf</code> 会把读取到的整数写入 <code>a</code>。因为它需要修改 <code>a</code> 的值，所以必须拿到 <code>a</code> 的地址。</p>
+<p>如果是字符变量，同样需要地址：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> ch;</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%c&quot;</span>, &amp;ch);</span><br></pre></td></tr></table></figure>
+
+<p>如果是数组，数组名本身通常已经表示首元素地址，所以不需要再加 <code>&amp;</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br></pre></td></tr></table></figure>
+
+<p>但要注意，<code>%s</code> 遇到空格就会停止读取，因此不能用来读取带空格的字符串。</p>
+<h2 id="五、scanf-会自动跳过空白字符"><a href="#五、scanf-会自动跳过空白字符" class="headerlink" title="五、scanf 会自动跳过空白字符"></a>五、scanf 会自动跳过空白字符</h2><p><code>scanf(&quot;%d&quot;, &amp;a)</code> 读取整数时，会自动跳过前面的空格、制表符和换行。</p>
+<p>例如输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">123</span><br></pre></td></tr></table></figure>
+
+<p><code>scanf</code> 仍然能读到 <code>123</code>。</p>
+<p>因此，下面两种输入都可以：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">123</span><br></pre></td></tr></table></figure>
+
+<p>或者：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">123 456</span><br></pre></td></tr></table></figure>
+
+<p>如果要一次读取多个整数，可以这样写：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a, b;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d%d&quot;</span>, &amp;a, &amp;b);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a = %d, b = %d\n&quot;</span>, a, b);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">10 20</span><br></pre></td></tr></table></figure>
+
+<p>或者：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">10</span><br><span class="line">20</span><br></pre></td></tr></table></figure>
+
+<p>都能得到：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a = 10, b = 20</span><br></pre></td></tr></table></figure>
+
+<p>因为 <code>%d</code> 之间的空白会被自动跳过。</p>
+<h2 id="六、-c-不会自动跳过空白"><a href="#六、-c-不会自动跳过空白" class="headerlink" title="六、%c 不会自动跳过空白"></a>六、%c 不会自动跳过空白</h2><p>这是一个非常容易出错的区别。</p>
+<p><code>%d</code>、<code>%f</code> 等数值格式会跳过空白字符，但 <code>%c</code> 不会。它会读取下一个字符，包括空格、回车和制表符。</p>
+<p>看这段代码：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a;</span><br><span class="line">    <span class="type">char</span> ch;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;a);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%c&quot;</span>, &amp;ch);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a = %d, ch = &#x27;%c&#x27;\n&quot;</span>, a, ch);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">123</span><br><span class="line">A</span><br></pre></td></tr></table></figure>
+
+<p>程序可能不会读到 <code>A</code>，而是把回车符 <code>\n</code> 读进 <code>ch</code>。因为输入 <code>123</code> 后，回车键产生的换行符还留在输入缓冲区里。</p>
+<p>解决方法是在 <code>%c</code> 前面加一个空格：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;a);</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot; %c&quot;</span>, &amp;ch);</span><br></pre></td></tr></table></figure>
+
+<p>注意，这里的空格写在格式字符串里：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot; %c&quot;</span>, &amp;ch);</span><br></pre></td></tr></table></figure>
+
+<p>它的作用是跳过读取字符前的空白字符。</p>
+<p>完整代码：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a;</span><br><span class="line">    <span class="type">char</span> ch;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;a);</span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot; %c&quot;</span>, &amp;ch);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a = %d, ch = &#x27;%c&#x27;\n&quot;</span>, a, ch);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">123</span><br><span class="line">A</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a = 123, ch = &#x27;A&#x27;</span><br></pre></td></tr></table></figure>
+
+<h2 id="七、scanf-的返回值也很重要"><a href="#七、scanf-的返回值也很重要" class="headerlink" title="七、scanf 的返回值也很重要"></a>七、scanf 的返回值也很重要</h2><p><code>scanf</code> 会返回成功读取的变量个数。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> result = <span class="built_in">scanf</span>(<span class="string">&quot;%d%d&quot;</span>, &amp;a, &amp;b);</span><br></pre></td></tr></table></figure>
+
+<p>如果成功读取两个整数，<code>result</code> 是 <code>2</code>；如果只读到一个，返回 <code>1</code>；如果输入的内容完全不符合要求，可能返回 <code>0</code> 或 <code>EOF</code>。</p>
+<p>因此，在循环读取数据时，可以写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a, b;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (<span class="built_in">scanf</span>(<span class="string">&quot;%d%d&quot;</span>, &amp;a, &amp;b) == <span class="number">2</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a + b);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这段代码会不断读取两个整数并输出它们的和，直到输入结束。</p>
+<p>这里的判断条件是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%d%d&quot;</span>, &amp;a, &amp;b) == <span class="number">2</span></span><br></pre></td></tr></table></figure>
+
+<p>意思是：只有成功读到两个整数，才继续执行循环。</p>
+<h2 id="八、题目要求“空格分隔”时，不要多输出空格"><a href="#八、题目要求“空格分隔”时，不要多输出空格" class="headerlink" title="八、题目要求“空格分隔”时，不要多输出空格"></a>八、题目要求“空格分隔”时，不要多输出空格</h2><p>很多判题系统对格式非常严格。题目要求：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">1 2 3</span><br></pre></td></tr></table></figure>
+
+<p>就不要输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">1 2 3 </span><br></pre></td></tr></table></figure>
+
+<p>也不要在最后多输出一个空格，除非题目明确允许。</p>
+<p>更稳妥的写法是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">3</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (i &gt; <span class="number">0</span>)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot; &quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d&quot;</span>, a[i]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">1 2 3</span><br></pre></td></tr></table></figure>
+
+<p>这里的思路是：第一个数字前面不输出空格，从第二个数字开始，先输出一个空格，再输出数字。</p>
+<h2 id="九、一个常见的完整例子"><a href="#九、一个常见的完整例子" class="headerlink" title="九、一个常见的完整例子"></a>九、一个常见的完整例子</h2><p>题目：输入三个整数，输出它们的平均值，保留两位小数。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a, b, c;</span><br><span class="line">    <span class="type">double</span> average;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%d%d%d&quot;</span>, &amp;a, &amp;b, &amp;c);</span><br><span class="line"></span><br><span class="line">    average = (a + b + c) / <span class="number">3.0</span>;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%.2f\n&quot;</span>, average);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">80 90 100</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">90.00</span><br></pre></td></tr></table></figure>
+
+<p>注意这里必须写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(a + b + c) / <span class="number">3.0</span></span><br></pre></td></tr></table></figure>
+
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(a + b + c) / <span class="number">3</span></span><br></pre></td></tr></table></figure>
+
+<p>因为分子和分母都是整数，除法会先按整数除法计算，小数部分会被丢掉。</p>
+<h2 id="十、我总结的检查顺序"><a href="#十、我总结的检查顺序" class="headerlink" title="十、我总结的检查顺序"></a>十、我总结的检查顺序</h2><p>以后遇到输入输出问题，我会按这个顺序检查：</p>
+<ol>
+<li><code>scanf</code> 里的变量有没有加 <code>&amp;</code>；</li>
+<li>格式符和变量类型是否匹配，例如 <code>int</code> 用 <code>%d</code>，<code>double</code> 用 <code>%lf</code>；</li>
+<li><code>%c</code> 前面是否需要空格来跳过回车；</li>
+<li>输入是空格分隔、换行分隔，还是两者都可以；</li>
+<li>输出是否多了空格、少了换行，或者小数位数不对；</li>
+<li>循环读取时，<code>scanf</code> 的返回值是否判断正确；</li>
+<li>整数除法是否需要写成 <code>3.0</code> 这样的浮点形式。</li>
+</ol>
+<p><code>scanf</code> 和 <code>printf</code> 看起来只是两个基础函数，但它们决定了程序能不能正确接收数据，也决定了输出能不能通过判题。很多时候，程序逻辑没有错，只是一个 <code>&amp;</code>、一个空格或者一个 <code>\n</code> 让结果差了一点。</p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><p>可以尝试完成下面三个小题：</p>
+<ol>
+<li>输入一个整数，输出它的平方。</li>
+<li>输入两个整数，输出它们的和、差、积、商和余数。</li>
+<li>输入三个字符，按 <code>A B C</code> 的格式输出，字符之间用空格分隔。</li>
+</ol>
+<p>第三题可以重点观察：连续使用 <code>%c</code> 时，为什么要在格式符前加空格。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-scanf-printf/" data-id="cmy3scy4200063kuoefmjblxr" data-title="【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
   
     <article id="post-c-loop-boundary" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
@@ -315,7 +718,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/26/c-loop-boundary/" data-id="cmy3rndgr0003e8uo3opac52h" data-title="【C语言】循环边界：为什么我的程序总是多跑一次？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/26/c-loop-boundary/" data-id="cmy3scy4200073kuo9ga4cctp" data-title="【C语言】循环边界：为什么我的程序总是多跑一次？" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -577,7 +980,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3rndgq0002e8uobxdx6t71" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3scy4100033kuo0sjjcfaf" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -643,7 +1046,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/opening/" data-id="cmy3rndgt0006e8uo8ei46wlc" data-title="开卷帖：欢迎来到東野安的代码江湖" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/opening/" data-id="cmy3scy4300083kuoe2t5fy42" data-title="开卷帖：欢迎来到東野安的代码江湖" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -665,48 +1068,17 @@
   
     
   <div class="widget-wrap">
-    <h3 class="widget-title">分类</h3>
-    <div class="widget">
-      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%B7%A5%E5%85%B7%E7%A7%98%E5%8D%B7/">工具秘卷</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
-    </div>
-  </div>
-
-
-  
-    
-  <div class="widget-wrap">
-    <h3 class="widget-title">标签</h3>
-    <div class="widget">
-      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
-    </div>
-  </div>
-
-
-  
-    
-  <div class="widget-wrap">
-    <h3 class="widget-title">标签云</h3>
-    <div class="widget tagcloud">
-      <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 20px;">C语言</a> <a href="/tags/Dev-C/" style="font-size: 10px;">Dev-C++</a> <a href="/tags/Visual-Studio/" style="font-size: 10px;">Visual Studio</a> <a href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" style="font-size: 10px;">个人成长</a> <a href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" style="font-size: 10px;">代码江湖</a> <a href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" style="font-size: 10px;">博客开篇</a> <a href="/tags/%E5%A4%B4%E6%AD%8C/" style="font-size: 10px;">头歌</a> <a href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" style="font-size: 20px;">学习复盘</a> <a href="/tags/%E5%BE%AA%E7%8E%AF/" style="font-size: 10px;">循环</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 10px;">数组</a> <a href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" style="font-size: 10px;">环境配置</a>
-    </div>
-  </div>
-
-  
-    
-  <div class="widget-wrap">
-    <h3 class="widget-title">归档</h3>
-    <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
-    </div>
-  </div>
-
-
-  
-    
-  <div class="widget-wrap">
     <h3 class="widget-title">最新文章</h3>
     <div class="widget">
       <ul>
+        
+          <li>
+            <a href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-scanf-printf/">【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;</a>
+          </li>
         
           <li>
             <a href="/2026/12/26/c-loop-boundary/">【C语言】循环边界：为什么我的程序总是多跑一次？</a>
@@ -723,6 +1095,36 @@
       </ul>
     </div>
   </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%B7%A5%E5%85%B7%E7%A7%98%E5%8D%B7/">工具秘卷</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
+    </div>
+  </div>
+
 
   
 </aside>
@@ -746,11 +1148,15 @@
   
     <a href="/archives/" class="mobile-nav-link">江湖档案</a>
   
-    <a href="/categories/" class="mobile-nav-link">武学分类</a>
+    <a href="/" class="mobile-nav-link">首页</a>
   
-    <a href="/tags/" class="mobile-nav-link">招式标签</a>
+    <a href="/archives/" class="mobile-nav-link">归档</a>
   
-    <a href="/about/" class="mobile-nav-link">作者小传</a>
+    <a href="/categories/" class="mobile-nav-link">分类</a>
+  
+    <a href="/tags/" class="mobile-nav-link">标签</a>
+  
+    <a href="/about/" class="mobile-nav-link">关于</a>
   
 </nav>
     
