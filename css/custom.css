@@ -678,3 +678,191 @@ body:not(.hero-home) #banner {
     animation: none !important;
   }
 }
+
+/* ===== 古风开场字体 v4：轻盈水墨版 ===== */
+.hero-mask {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.28) 48%, rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(180deg, rgba(4, 7, 9, 0.42) 0%, rgba(4, 7, 9, 0.10) 42%, rgba(4, 7, 9, 0.68) 100%) !important;
+}
+
+.hero-content {
+  width: min(92vw, 920px);
+  padding: 20px 18px;
+}
+
+/* 顶部英文：细、淡、疏 */
+.hero-kicker {
+  gap: 14px;
+  margin-bottom: 24px;
+  color: rgba(224, 207, 166, 0.72);
+  font-family: "Times New Roman", "STSong", "SimSun", serif;
+  font-size: clamp(10px, 1.15vw, 13px);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.hero-kicker::before,
+.hero-kicker::after {
+  width: clamp(28px, 4vw, 48px);
+  height: 1px;
+  opacity: 0.72;
+}
+
+/* 主标题：缩小一点，用书法体和留白制造古风 */
+.hero-title {
+  font-family: "STXingkai", "Xingkai SC", "STKaiti", "KaiTi", "Kaiti SC", "STSong", "SimSun", serif;
+  font-size: clamp(38px, 6.2vw, 68px);
+  line-height: 1.28;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #f2e8d2;
+  background: none;
+  -webkit-text-fill-color: #f2e8d2;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.82),
+    0 0 24px rgba(0, 0, 0, 0.45);
+  filter: none;
+}
+
+/* 标题下方只保留一条细线，去掉厚重金色光 */
+.hero-title::after {
+  width: min(150px, 32vw);
+  height: 1px;
+  margin: 22px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(220, 199, 151, 0.72),
+    transparent
+  );
+}
+
+/* 菱形缩小，避免装饰抢标题 */
+.hero-title::before {
+  margin: 10px auto 0;
+  color: rgba(220, 199, 151, 0.72);
+  font-size: 7px;
+  text-shadow: 0 0 8px rgba(220, 199, 151, 0.45);
+}
+
+/* 副标题：清透、疏朗 */
+.hero-subtitle {
+  margin-top: 24px;
+  font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", serif;
+  font-size: clamp(15px, 1.9vw, 20px);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-indent: 0.38em;
+  color: rgba(238, 229, 207, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+/* 按钮弱化，不抢标题 */
+.hero-socials {
+  margin-top: 30px;
+  gap: 18px;
+}
+
+.hero-socials a {
+  width: 44px;
+  height: 44px;
+  color: rgba(232, 218, 184, 0.86);
+  border-color: rgba(220, 199, 151, 0.38);
+  background: rgba(8, 12, 13, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.hero-socials a:hover {
+  color: #f0d99e;
+  border-color: rgba(232, 207, 145, 0.78);
+  background: rgba(45, 35, 20, 0.48);
+}
+
+/* 下滑下标保持纤细 */
+.hero-scroll {
+  bottom: 24px;
+  width: 44px;
+  height: 68px;
+}
+
+.hero-scroll span {
+  height: 42px;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 218, 184, 0.10),
+    rgba(232, 218, 184, 0.78)
+  );
+}
+
+.hero-scroll::after {
+  width: 8px;
+  height: 8px;
+  border-color: rgba(232, 218, 184, 0.82);
+}
+
+@media (max-width: 768px) {
+  .hero-content {
+    width: 94vw;
+    padding: 16px 8px;
+  }
+
+  .hero-kicker {
+    gap: 9px;
+    margin-bottom: 18px;
+    font-size: 9px;
+    letter-spacing: 0.30em;
+    text-indent: 0.30em;
+  }
+
+  .hero-kicker::before,
+  .hero-kicker::after {
+    width: 22px;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 9.5vw, 46px);
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    line-height: 1.32;
+  }
+
+  .hero-title::after {
+    margin-top: 18px;
+  }
+
+  .hero-subtitle {
+    margin-top: 20px;
+    font-size: 14px;
+    letter-spacing: 0.26em;
+    text-indent: 0.26em;
+  }
+
+  .hero-socials {
+    margin-top: 24px;
+  }
+
+  .hero-socials a {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hero-scroll {
+    bottom: 16px;
+    height: 58px;
+  }
+
+  .hero-scroll span {
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content,
+  .hero-scroll span::after {
+    animation: none !important;
+  }
+}
