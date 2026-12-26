@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>【C语言】指针入门：地址、解引用和指针到底在指什么？ | 東野安的代码江湖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="用“房间号”和“门牌号”理解指针，掌握 &amp;、*、空指针、指针与数组的关系，以及为什么指针可以修改原变量。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【C语言】指针入门：地址、解引用和指针到底在指什么？">
+<meta property="og:url" content="https://yean995.github.io/2026/12/26/c-pointer-intro/index.html">
+<meta property="og:site_name" content="東野安的代码江湖">
+<meta property="og:description" content="用“房间号”和“门牌号”理解指针，掌握 &amp;、*、空指针、指针与数组的关系，以及为什么指针可以修改原变量。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-26T06:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T06:00:00.000Z">
+<meta property="article:author" content="陈麒安">
+<meta property="article:tag" content="C语言、指针、地址、解引用、函数传参、学习复盘">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="東野安的代码江湖" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+<link rel="stylesheet" href="/custom.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">東野安的代码江湖</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">以代码为剑，以报错为师</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">山门</a>
+        
+          <a class="main-nav-link" href="/archives/">江湖档案</a>
+        
+          <a class="main-nav-link" href="/">首页</a>
+        
+          <a class="main-nav-link" href="/archives/">归档</a>
+        
+          <a class="main-nav-link" href="/categories/">分类</a>
+        
+          <a class="main-nav-link" href="/tags/">标签</a>
+        
+          <a class="main-nav-link" href="/about/">关于</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://yean995.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-c-pointer-intro" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-pointer-intro/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T06:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      【C语言】指针入门：地址、解引用和指针到底在指什么？
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>前面讲函数参数传递时，我们已经见过 <code>&amp;x</code> 和 <code>int *a</code>。当时只把它理解成“把变量地址传给函数”，但指针本身仍然是 C 语言里最容易让人发懵的部分。</p>
+<p>这一篇不急着讲复杂的多级指针和函数指针，只把最基础的三个问题弄清楚：</p>
+<ul>
+<li>地址是什么？</li>
+<li>指针是什么？</li>
+<li><code>&amp;</code> 和 <code>*</code> 分别表示什么？</li>
+</ul>
+<p>理解这三个问题后，再看指针与数组、函数传参，就会顺很多。</p>
+<h2 id="一、内存可以看成一排房间"><a href="#一、内存可以看成一排房间" class="headerlink" title="一、内存可以看成一排房间"></a>一、内存可以看成一排房间</h2><p>程序运行时，变量会被放在内存里。每个内存位置都有一个编号，这个编号就是地址。</p>
+<p>可以把内存想象成一排房间：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">房间号：1000  1001  1002  1003</span><br><span class="line">里面住： 10    20    30    40</span><br></pre></td></tr></table></figure>
+
+<p>如果定义：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>那么 <code>a</code> 这个变量会占用一块内存，假设它的起始地址是 <code>1000</code>。</p>
+<p>我们平时写 <code>a</code>，是在访问房间里的值；而 <code>&amp;a</code> 是在询问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a 这个房间的门牌号是多少？</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%p\n&quot;</span>, &amp;a);</span><br></pre></td></tr></table></figure>
+
+<p>可能输出类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">000000000061FE1C</span><br></pre></td></tr></table></figure>
+
+<p>这个十六进制数字就是 <code>a</code> 的地址。每次运行时地址可能不同，不需要把它记下来。</p>
+<h2 id="二、指针是存放地址的变量"><a href="#二、指针是存放地址的变量" class="headerlink" title="二、指针是存放地址的变量"></a>二、指针是存放地址的变量</h2><p>指针变量和普通变量的区别是：普通变量存放数据，指针变量存放地址。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<ul>
+<li><code>a</code> 是一个整数变量，值为 <code>10</code>；</li>
+<li><code>p</code> 是一个指向 <code>int</code> 的指针变量；</li>
+<li><code>&amp;a</code> 取得 <code>a</code> 的地址；</li>
+<li><code>p</code> 保存这个地址。</li>
+</ul>
+<p>可以画成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">p 里保存的是 a 的地址</span><br><span class="line">p ──────&gt; a = 10</span><br></pre></td></tr></table></figure>
+
+<p><code>int *p</code> 中的 <code>*</code> 表示 <code>p</code> 是指针类型。它不是乘法，也不是在说 <code>p</code> 等于某个数。</p>
+<h2 id="三、-和-的区别"><a href="#三、-和-的区别" class="headerlink" title="三、&amp; 和 * 的区别"></a>三、&amp; 和 * 的区别</h2><p><code>&amp;</code> 和 <code>*</code> 在不同位置有不同含义。</p>
+<h3 id="1-定义指针时的"><a href="#1-定义指针时的" class="headerlink" title="1. 定义指针时的 *"></a>1. 定义指针时的 *</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>*</code> 表示“<code>p</code> 是一个指针”。</p>
+<h3 id="2-使用指针时的"><a href="#2-使用指针时的" class="headerlink" title="2. 使用指针时的 *"></a>2. 使用指针时的 *</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>*p</code> 表示“访问 <code>p</code> 指向的那个变量”，也叫解引用。</p>
+<p>完整例子：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line">    <span class="type">int</span> *p = &amp;a;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a = %d\n&quot;</span>, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;p 保存的地址 = %p\n&quot;</span>, p);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;p 指向的值 = %d\n&quot;</span>, *p);</span><br><span class="line"></span><br><span class="line">    *p = <span class="number">20</span>;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;修改后 a = %d\n&quot;</span>, a);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出可能是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a = 10</span><br><span class="line">p 保存的地址 = 000000000061FE1C</span><br><span class="line">p 指向的值 = 10</span><br><span class="line">修改后 a = 20</span><br></pre></td></tr></table></figure>
+
+<p>关键在这一行：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>它不是把 <code>20</code> 放进 <code>p</code>，而是把 <code>20</code> 放进 <code>p</code> 所指向的变量 <code>a</code>。所以 <code>a</code> 也变成了 <code>20</code>。</p>
+<h2 id="四、指针的类型不能随便写"><a href="#四、指针的类型不能随便写" class="headerlink" title="四、指针的类型不能随便写"></a>四、指针的类型不能随便写</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>这里 <code>p</code> 的类型是 <code>int *</code>，意思是它指向一个 <code>int</code> 类型的数据。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">double</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>就可能出现类型不匹配。虽然地址本身都是一串编号，但不同类型的数据占用的字节数和解释方式不同，指针类型告诉编译器应该如何读取这块内存。</p>
+<p>因此，通常应保持：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>而不是让 <code>int</code> 的地址交给 <code>double *</code>。</p>
+<h2 id="五、空指针"><a href="#五、空指针" class="headerlink" title="五、空指针"></a>五、空指针</h2><p>如果暂时不知道指针应该指向哪里，可以先初始化为 <code>NULL</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>NULL</code> 表示空指针，也就是当前没有指向有效内存。</p>
+<p>但要注意：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>这是错误的。因为 <code>p</code> 没有指向真实变量，解引用空指针可能导致程序崩溃。</p>
+<p>正确做法是先让它指向一个有效变量：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>或者在使用前判断：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (p != <span class="literal">NULL</span>)</span><br><span class="line">&#123;</span><br><span class="line">    *p = <span class="number">20</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="六、指针和函数传参"><a href="#六、指针和函数传参" class="headerlink" title="六、指针和函数传参"></a>六、指针和函数传参</h2><p>前面的交换函数已经用到了指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">swap</span><span class="params">(<span class="type">int</span> *a, <span class="type">int</span> *b)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> temp = *a;</span><br><span class="line">    *a = *b;</span><br><span class="line">    *b = temp;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>调用时：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> x = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> y = <span class="number">20</span>;</span><br><span class="line">swap(&amp;x, &amp;y);</span><br></pre></td></tr></table></figure>
+
+<p>这里的执行过程是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&amp;x 把 x 的地址交给 a</span><br><span class="line">&amp;y 把 y 的地址交给 b</span><br><span class="line"></span><br><span class="line">*a 找到 x</span><br><span class="line">*b 找到 y</span><br></pre></td></tr></table></figure>
+
+<p>所以函数内部修改的是 <code>x</code> 和 <code>y</code> 本身，而不是它们的副本。</p>
+<p>如果只写：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">swap</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span></span><br></pre></td></tr></table></figure>
+
+<p>函数得到的只是 <code>x</code>、<code>y</code> 的值副本，交换不会影响外面的变量。</p>
+<h2 id="七、指针和数组"><a href="#七、指针和数组" class="headerlink" title="七、指针和数组"></a>七、指针和数组</h2><p>数组名在大多数表达式中会转换为指向首元素的指针。</p>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>&#125;;</span><br><span class="line"><span class="type">int</span> *p = a;</span><br></pre></td></tr></table></figure>
+
+<p>这里 <code>p</code> 指向 <code>a[0]</code>。</p>
+<p>下面两种访问方式等价：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a[<span class="number">1</span>]);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, *(p + <span class="number">1</span>));</span><br></pre></td></tr></table></figure>
+
+<p>因为：</p>
+<ul>
+<li><code>a[1]</code> 表示数组第二个元素；</li>
+<li><code>p + 1</code> 表示从当前位置向后移动一个 <code>int</code> 元素；</li>
+<li><code>*(p + 1)</code> 表示访问移动后指向的元素。</li>
+</ul>
+<p>完整例子：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>&#125;;</span><br><span class="line">    <span class="type">int</span> *p = a;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">3</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, *(p + i));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">10 20 30</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>p + 1</code> 不是简单地把地址数字加一，而是移动一个元素的大小。如果 <code>int</code> 占 4 个字节，那么 <code>p + 1</code> 实际会向后移动 4 个字节。</p>
+<h2 id="八、用指针遍历数组"><a href="#八、用指针遍历数组" class="headerlink" title="八、用指针遍历数组"></a>八、用指针遍历数组</h2><p>除了下标写法，也可以让指针不断向后移动：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>&#125;;</span><br><span class="line">    <span class="type">int</span> *p = a;</span><br><span class="line">    <span class="type">int</span> *end = a + <span class="number">5</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (p &lt; end)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, *p);</span><br><span class="line">        p++;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<ul>
+<li><code>p</code> 从 <code>a[0]</code> 开始；</li>
+<li><code>end</code> 指向数组最后一个元素之后的位置；</li>
+<li><code>p++</code> 让指针移动到下一个元素；</li>
+<li>当 <code>p == end</code> 时停止。</li>
+</ul>
+<p>注意，<code>end</code> 指向的是 <code>a[5]</code> 之后的位置，不能解引用它，因为 <code>a[5]</code> 本身已经越界。它只适合作为循环结束的边界。</p>
+<h2 id="九、指针的常见错误"><a href="#九、指针的常见错误" class="headerlink" title="九、指针的常见错误"></a>九、指针的常见错误</h2><p>第一，未初始化就使用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>p</code> 里可能是随机地址，解引用它非常危险。</p>
+<p>第二，空指针解引用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>第三，指针类型不匹配：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">double</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>第四，数组越界后继续移动指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line"><span class="type">int</span> *p = a;</span><br><span class="line"></span><br><span class="line">p += <span class="number">5</span>;</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d&quot;</span>, *p);</span><br></pre></td></tr></table></figure>
+
+<p>这已经超出数组范围，结果不可预测。</p>
+<p>第五，把数组名当成普通变量重新赋值：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">a = a + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>数组名不是可以随意修改的普通指针变量，这种写法会报错。</p>
+<h2 id="十、我现在的理解"><a href="#十、我现在的理解" class="headerlink" title="十、我现在的理解"></a>十、我现在的理解</h2><p>指针并不是“神秘的地址魔法”，它本质上只是一个保存地址的变量。</p>
+<p>可以记住三句话：</p>
+<ul>
+<li><code>&amp;变量</code>：取地址；</li>
+<li><code>*指针</code>：访问指针指向的内容；</li>
+<li><code>指针类型</code>：说明它指向的数据是什么类型。</li>
+</ul>
+<p>函数需要修改外部变量时，要传地址；数组传参时，传递的是首元素地址；遍历数组时，可以用下标，也可以用指针移动。</p>
+<p>当然，指针还有二级指针、动态内存、字符串指针、函数指针等内容。但在入门阶段，先把“地址、解引用、指针与数组”这三件事弄清楚，后面的内容才不会变成死记硬背。</p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>定义一个整数变量和一个指针，让指针指向该变量，通过指针把变量的值改成 <code>100</code>。</li>
+<li>写一个函数 <code>add_one</code>，接收一个 <code>int *</code> 参数，在函数内部把指向的值加一。</li>
+<li>使用指针遍历一个长度为 <code>5</code> 的数组，并输出所有元素。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-pointer-intro/" data-id="cmy3soniz000cbouobg531wd5" data-title="【C语言】指针入门：地址、解引用和指针到底在指什么？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/26/c-string-array/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          【C语言】字符串与字符数组：为什么字符串末尾要有 \0？
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/26/c-functions-parameters/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">【C语言】函数与参数传递：为什么改了形参，实参却没变？</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/26/c-file-io/">【C语言】文件读写入门：把数据真正保存到磁盘</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-string-array/">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-pointer-intro/">【C语言】指针入门：地址、解引用和指针到底在指什么？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-functions-parameters/">【C语言】函数与参数传递：为什么改了形参，实参却没变？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%B7%A5%E5%85%B7%E7%A7%98%E5%8D%B7/">工具秘卷</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E8%BF%94%E5%9B%9E%E5%80%BC%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、函数、参数传递、指针、返回值、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
+    </div>
+  </div>
+
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 陈麒安<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">山门</a>
+  
+    <a href="/archives/" class="mobile-nav-link">江湖档案</a>
+  
+    <a href="/" class="mobile-nav-link">首页</a>
+  
+    <a href="/archives/" class="mobile-nav-link">归档</a>
+  
+    <a href="/categories/" class="mobile-nav-link">分类</a>
+  
+    <a href="/tags/" class="mobile-nav-link">标签</a>
+  
+    <a href="/about/" class="mobile-nav-link">关于</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

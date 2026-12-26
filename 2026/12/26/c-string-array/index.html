@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>【C语言】字符串与字符数组：为什么字符串末尾要有 \0？ | 東野安的代码江湖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="理解字符数组、字符串结束符、字符串输入输出、长度计算和常见越界问题。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【C语言】字符串与字符数组：为什么字符串末尾要有 \0？">
+<meta property="og:url" content="https://yean995.github.io/2026/12/26/c-string-array/index.html">
+<meta property="og:site_name" content="東野安的代码江湖">
+<meta property="og:description" content="理解字符数组、字符串结束符、字符串输入输出、长度计算和常见越界问题。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-26T07:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T07:00:00.000Z">
+<meta property="article:author" content="陈麒安">
+<meta property="article:tag" content="C语言、字符串、字符数组、scanf、strlen、学习复盘">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="東野安的代码江湖" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+<link rel="stylesheet" href="/custom.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">東野安的代码江湖</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">以代码为剑，以报错为师</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">山门</a>
+        
+          <a class="main-nav-link" href="/archives/">江湖档案</a>
+        
+          <a class="main-nav-link" href="/">首页</a>
+        
+          <a class="main-nav-link" href="/archives/">归档</a>
+        
+          <a class="main-nav-link" href="/categories/">分类</a>
+        
+          <a class="main-nav-link" href="/tags/">标签</a>
+        
+          <a class="main-nav-link" href="/about/">关于</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://yean995.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-c-string-array" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-string-array/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T07:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      【C语言】字符串与字符数组：为什么字符串末尾要有 \0？
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>数组篇里提到过，字符数组和普通整数数组有一个重要区别：字符串需要一个结束标志。</p>
+<p>普通整数数组只要知道长度，就可以通过循环遍历；但字符串通常没有单独保存长度，程序依靠末尾的 <code>\0</code> 判断字符串在哪里结束。</p>
+<p>这一篇就把字符数组、字符串、输入输出和常用字符串函数串起来。</p>
+<h2 id="一、字符数组与字符串"><a href="#一、字符数组与字符串" class="headerlink" title="一、字符数组与字符串"></a>一、字符数组与字符串</h2><p>下面的写法定义了一个字符数组：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">6</span>] = &#123;<span class="string">&#x27;h&#x27;</span>, <span class="string">&#x27;e&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;o&#x27;</span>, <span class="string">&#x27;\0&#x27;</span>&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>它在内存中是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">h e l l o \0</span><br></pre></td></tr></table></figure>
+
+<p><code>\0</code> 是字符串结束符，它不是字符 <code>&#39;0&#39;</code>，而是 ASCII 码为 <code>0</code> 的不可见字符。</p>
+<p>如果使用字符串常量初始化：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">6</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>编译器会自动在末尾添加 <code>\0</code>。因此 <code>&quot;hello&quot;</code> 虽然只有 5 个可见字符，但实际需要 6 个字符的空间。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">5</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>空间就不够，因为没有位置保存结束符。</p>
+<h2 id="二、字符串可以用-s-输出"><a href="#二、字符串可以用-s-输出" class="headerlink" title="二、字符串可以用 %s 输出"></a>二、字符串可以用 %s 输出</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">6</span>] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>%s</code> 需要传入字符串首地址。数组名 <code>str</code> 在大多数表达式中会转换为首元素地址，所以直接写 <code>str</code>。</p>
+<p><code>printf</code> 遇到 <code>\0</code> 就停止输出，不会把 <code>\0</code> 显示出来。</p>
+<h2 id="三、用-scanf-读取字符串"><a href="#三、用-scanf-读取字符串" class="headerlink" title="三、用 scanf 读取字符串"></a>三、用 scanf 读取字符串</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>但 <code>%s</code> 遇到空格、制表符或换行就会停止。如果输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello world</span><br></pre></td></tr></table></figure>
+
+<p><code>scanf(&quot;%s&quot;, str)</code> 只会读取 <code>hello</code>，<code>world</code> 会留在输入缓冲区中。</p>
+<p>另外，<code>%s</code> 不会检查数组容量。如果输入内容超过数组能保存的范围，就可能发生越界写入。</p>
+<p>更安全的写法是限制读取长度：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%19s&quot;</span>, str);</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>19</code> 表示最多读取 19 个字符，还要给 <code>\0</code> 预留一个位置。</p>
+<h2 id="四、读取带空格的一行"><a href="#四、读取带空格的一行" class="headerlink" title="四、读取带空格的一行"></a>四、读取带空格的一行</h2><p>如果要读取一整行，包括空格，可以使用 <code>fgets</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    fgets(str, <span class="keyword">sizeof</span>(str), <span class="built_in">stdin</span>);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>fgets</code> 的参数分别是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fgets(存储位置, 缓冲区大小, 文件流)</span><br></pre></td></tr></table></figure>
+
+<p><code>stdin</code> 表示标准输入，也就是键盘。</p>
+<p>需要注意，<code>fgets</code> 会把换行符 <code>\n</code> 也读进字符串。如果不希望输出时多出一个换行，可以手动处理：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    fgets(str, <span class="keyword">sizeof</span>(str), <span class="built_in">stdin</span>);</span><br><span class="line"></span><br><span class="line">    <span class="type">size_t</span> len = <span class="built_in">strlen</span>(str);</span><br><span class="line">    <span class="keyword">if</span> (len &gt; <span class="number">0</span> &amp;&amp; str[len - <span class="number">1</span>] == <span class="string">&#x27;\n&#x27;</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        str[len - <span class="number">1</span>] = <span class="string">&#x27;\0&#x27;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这段代码先找到字符串长度，如果最后一个字符是换行符，就把它替换成 <code>\0</code>。</p>
+<h2 id="五、strlen-计算字符串长度"><a href="#五、strlen-计算字符串长度" class="headerlink" title="五、strlen 计算字符串长度"></a>五、strlen 计算字符串长度</h2><p><code>strlen</code> 位于 <code>&lt;string.h&gt;</code> 中，它会从字符串开头开始计数，直到遇到 <code>\0</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;长度：%zu\n&quot;</span>, <span class="built_in">strlen</span>(str));</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">长度：5</span><br></pre></td></tr></table></figure>
+
+<p>注意：</p>
+<ul>
+<li><code>strlen</code> 不计算末尾的 <code>\0</code>；</li>
+<li><code>sizeof</code> 计算的是整个数组占用的字节数；</li>
+<li>如果字符串没有正确的 <code>\0</code>，<code>strlen</code> 可能继续向后读取，直到偶然遇到一个 <code>\0</code>。</li>
+</ul>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">5</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>由于没有空间保存 <code>\0</code>，<code>strlen(str)</code> 的结果不可靠。</p>
+<h2 id="六、逐个字符遍历字符串"><a href="#六、逐个字符遍历字符串" class="headerlink" title="六、逐个字符遍历字符串"></a>六、逐个字符遍历字符串</h2><p>字符串可以通过下标访问：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; str[i] != <span class="string">&#x27;\0&#x27;</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%c &quot;</span>, str[i]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">h e l l o</span><br></pre></td></tr></table></figure>
+
+<p>循环条件不是固定写 <code>i &lt; 5</code>，而是判断：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">str[i] != <span class="string">&#x27;\0&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>这样即使字符串长度发生变化，也不需要手动修改循环次数。</p>
+<h2 id="七、字符串复制不能直接赋值"><a href="#七、字符串复制不能直接赋值" class="headerlink" title="七、字符串复制不能直接赋值"></a>七、字符串复制不能直接赋值</h2><p>下面的写法是错误的：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"><span class="type">char</span> b[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">b = a;</span><br></pre></td></tr></table></figure>
+
+<p>数组名不能像普通变量一样直接赋值。复制字符串可以使用 <code>strcpy</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">char</span> b[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">strcpy</span>(b, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, b);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>strcpy</code> 会把源字符串连同 <code>\0</code> 一起复制到目标数组。</p>
+<p>但要保证目标数组足够大。如果目标数组只有 6 个字符，而源字符串更长，就会越界。更安全的方式可以使用 <code>strncpy</code>，并手动补上结束符：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">strncpy</span>(b, a, <span class="keyword">sizeof</span>(b) - <span class="number">1</span>);</span><br><span class="line">b[<span class="keyword">sizeof</span>(b) - <span class="number">1</span>] = <span class="string">&#x27;\0&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="八、字符串比较不能直接用"><a href="#八、字符串比较不能直接用" class="headerlink" title="八、字符串比较不能直接用 &#x3D;&#x3D;"></a>八、字符串比较不能直接用 &#x3D;&#x3D;</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"><span class="type">char</span> b[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (a == b)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;相等\n&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>a == b</code> 比较的是两个数组的首地址，不是字符串内容。即使内容相同，两个数组的地址也可能不同。</p>
+<p>比较字符串内容应使用 <code>strcmp</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">char</span> b[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (<span class="built_in">strcmp</span>(a, b) == <span class="number">0</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;字符串相同\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;字符串不同\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>strcmp</code> 的返回值含义是：</p>
+<ul>
+<li>返回 <code>0</code>：两个字符串相同；</li>
+<li>返回负数：第一个字符串小于第二个；</li>
+<li>返回正数：第一个字符串大于第二个。</li>
+</ul>
+<h2 id="九、字符串拼接"><a href="#九、字符串拼接" class="headerlink" title="九、字符串拼接"></a>九、字符串拼接</h2><p><code>strcat</code> 可以把第二个字符串拼接到第一个字符串后面：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">30</span>] = <span class="string">&quot;hello &quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">strcat</span>(str, <span class="string">&quot;world&quot;</span>);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello world</span><br></pre></td></tr></table></figure>
+
+<p>目标数组必须有足够空间，否则可能越界。</p>
+<h2 id="十、常见错误总结"><a href="#十、常见错误总结" class="headerlink" title="十、常见错误总结"></a>十、常见错误总结</h2><ol>
+<li>忘记字符串结束符 <code>\0</code>；</li>
+<li>字符数组容量刚好等于可见字符数量，没有给 <code>\0</code> 留位置；</li>
+<li>使用 <code>scanf(&quot;%s&quot;)</code> 读取带空格的字符串；</li>
+<li><code>scanf</code> 读取时没有限制长度，导致缓冲区溢出；</li>
+<li>用 <code>==</code> 比较字符串内容；</li>
+<li>用 <code>=</code> 直接复制字符串；</li>
+<li>把 <code>strlen</code> 和 <code>sizeof</code> 混为一谈；</li>
+<li><code>fgets</code> 读取的换行符没有处理。</li>
+</ol>
+<p>字符串的核心其实只有一句话：<strong>C 语言没有单独的字符串类型，字符串就是以 <code>\0</code> 结尾的字符数组。</strong></p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>输入一个字符串，统计其中字母、数字和其他字符的数量。</li>
+<li>输入一个字符串，判断它是否为回文，例如 <code>level</code>。</li>
+<li>使用 <code>fgets</code> 读取一行字符串，去掉末尾的换行符后输出。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-string-array/" data-id="cmy3sonj0000jbouodqg37g6r" data-title="【C语言】字符串与字符数组：为什么字符串末尾要有 \0？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/26/c-file-io/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          【C语言】文件读写入门：把数据真正保存到磁盘
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/26/c-pointer-intro/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">【C语言】指针入门：地址、解引用和指针到底在指什么？</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/26/c-file-io/">【C语言】文件读写入门：把数据真正保存到磁盘</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-string-array/">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-pointer-intro/">【C语言】指针入门：地址、解引用和指针到底在指什么？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-functions-parameters/">【C语言】函数与参数传递：为什么改了形参，实参却没变？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%B7%A5%E5%85%B7%E7%A7%98%E5%8D%B7/">工具秘卷</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E8%BF%94%E5%9B%9E%E5%80%BC%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、函数、参数传递、指针、返回值、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
+    </div>
+  </div>
+
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 陈麒安<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">山门</a>
+  
+    <a href="/archives/" class="mobile-nav-link">江湖档案</a>
+  
+    <a href="/" class="mobile-nav-link">首页</a>
+  
+    <a href="/archives/" class="mobile-nav-link">归档</a>
+  
+    <a href="/categories/" class="mobile-nav-link">分类</a>
+  
+    <a href="/tags/" class="mobile-nav-link">标签</a>
+  
+    <a href="/about/" class="mobile-nav-link">关于</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

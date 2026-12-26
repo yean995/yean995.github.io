@@ -91,6 +91,511 @@
       <div class="outer">
         <section id="main">
   
+    <article id="post-c-file-io" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-file-io/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T08:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/26/c-file-io/">【C语言】文件读写入门：把数据真正保存到磁盘</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>前面的程序有一个共同特点：数据只存在于运行期间。程序一结束，变量和数组里的内容就消失了。</p>
+<p>如果想让数据在关闭程序后仍然存在，就需要把它写入文件。文件操作可以理解成：程序通过一个“文件指针”找到磁盘上的文件，然后像操作数据流一样读取或写入内容。</p>
+<p>这一篇只讲最常用的文件读写流程，不深入复杂的二进制文件和随机访问。</p>
+<h2 id="一、文件指针"><a href="#一、文件指针" class="headerlink" title="一、文件指针"></a>一、文件指针</h2><p>打开文件时，通常会得到一个 <code>FILE *</code> 类型的指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp;</span><br></pre></td></tr></table></figure>
+
+<p><code>FILE</code> 是标准库提供的结构体类型，里面保存了文件位置、缓冲区状态等信息。我们不需要手动分析它的内部结构，只需要通过 <code>fp</code> 操作文件。</p>
+<p>打开文件使用 <code>fopen</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>第一个参数是文件名，第二个参数是打开模式。</p>
+<p>常见模式如下：</p>
+<ul>
+<li><code>r</code>：只读打开文本文件，文件必须存在；</li>
+<li><code>w</code>：写入打开文本文件，文件不存在则创建，已存在则清空；</li>
+<li><code>a</code>：追加写入，文件不存在则创建，已有内容不会被覆盖；</li>
+<li><code>rb</code>：以二进制方式只读打开；</li>
+<li><code>wb</code>：以二进制方式写入；</li>
+<li><code>ab</code>：以二进制方式追加。</li>
+</ul>
+<h2 id="二、打开文件后必须判断是否成功"><a href="#二、打开文件后必须判断是否成功" class="headerlink" title="二、打开文件后必须判断是否成功"></a>二、打开文件后必须判断是否成功</h2><p><code>fopen</code> 成功时返回文件指针，失败时返回 <code>NULL</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果文件路径错误、没有写入权限或者磁盘不可用，<code>fopen</code> 可能失败。此时继续使用 <code>fp</code> 会出问题，所以必须先判断。</p>
+<h2 id="三、把数据写入文件"><a href="#三、把数据写入文件" class="headerlink" title="三、把数据写入文件"></a>三、把数据写入文件</h2><p><code>fprintf</code> 的用法和 <code>printf</code> 很像，只是第一个参数是文件指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;姓名：%s\n&quot;</span>, <span class="string">&quot;東野安&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;年龄：%d\n&quot;</span>, <span class="number">18</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;成绩：%.1f\n&quot;</span>, <span class="number">92.5</span>);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>程序运行后，会在当前工作目录生成 <code>data.txt</code>，内容为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">姓名：東野安</span><br><span class="line">年龄：18</span><br><span class="line">成绩：92.5</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>w</code> 模式会清空原有内容。如果想保留旧数据并在末尾添加，应使用 <code>a</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;a&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h2 id="四、从文件读取数据"><a href="#四、从文件读取数据" class="headerlink" title="四、从文件读取数据"></a>四、从文件读取数据</h2><p><code>fscanf</code> 的用法和 <code>scanf</code> 类似，只是第一个参数是文件指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">char</span> name[<span class="number">20</span>];</span><br><span class="line">    <span class="type">int</span> age;</span><br><span class="line">    <span class="type">double</span> score;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;姓名：%s\n&quot;</span>, name);</span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;年龄：%d\n&quot;</span>, &amp;age);</span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;成绩：%lf\n&quot;</span>, &amp;score);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;姓名：%s\n&quot;</span>, name);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;年龄：%d\n&quot;</span>, age);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;成绩：%.1f\n&quot;</span>, score);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果文件内容和格式与 <code>fscanf</code> 的格式字符串不一致，读取可能失败。因此，实际项目中最好检查 <code>fscanf</code> 的返回值。</p>
+<h2 id="五、用-fgets-读取一行"><a href="#五、用-fgets-读取一行" class="headerlink" title="五、用 fgets 读取一行"></a>五、用 fgets 读取一行</h2><p>如果文件中包含空格，或者想整行读取，可以使用 <code>fgets</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="type">char</span> line[<span class="number">100</span>];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (fgets(line, <span class="keyword">sizeof</span>(line), fp) != <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%s&quot;</span>, line);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>fgets</code> 每次读取一行，直到文件结束。它会保留换行符，所以这里使用 <code>printf(&quot;%s&quot;, line)</code>，不需要额外添加 <code>\n</code>。</p>
+<p>当读到文件末尾时，<code>fgets</code> 返回 <code>NULL</code>，循环结束。</p>
+<h2 id="六、逐个字符读取"><a href="#六、逐个字符读取" class="headerlink" title="六、逐个字符读取"></a>六、逐个字符读取</h2><p><code>fgetc</code> 每次读取一个字符，返回值是 <code>int</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="type">int</span> ch;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> ((ch = fgetc(fp)) != EOF)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">putchar</span>(ch);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>ch</code> 必须是 <code>int</code>，因为 <code>EOF</code> 通常是 <code>-1</code>。如果使用 <code>char</code>，可能无法正确判断文件结束。</p>
+<h2 id="七、写入和读取一组学生数据"><a href="#七、写入和读取一组学生数据" class="headerlink" title="七、写入和读取一组学生数据"></a>七、写入和读取一组学生数据</h2><p>下面是一个更完整的例子。程序先把三名学生的信息写入文件，再重新读取并输出。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;students.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;写入文件失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;1 東野安 90\n&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;2 陈麒安 95\n&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;3 林晚 88\n&quot;</span>);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line"></span><br><span class="line">    fp = fopen(<span class="string">&quot;students.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;读取文件失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> id;</span><br><span class="line">    <span class="type">char</span> name[<span class="number">20</span>];</span><br><span class="line">    <span class="type">int</span> score;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (<span class="built_in">fscanf</span>(fp, <span class="string">&quot;%d %s %d&quot;</span>, &amp;id, name, &amp;score) == <span class="number">3</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;学号：%d，姓名：%s，成绩：%d\n&quot;</span>, id, name, score);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">学号：1，姓名：東野安，成绩：90</span><br><span class="line">学号：2，姓名：陈麒安，成绩：95</span><br><span class="line">学号：3，姓名：林晚，成绩：88</span><br></pre></td></tr></table></figure>
+
+<p>这里使用 <code>fscanf</code> 的返回值判断是否成功读取了三个数据。只有返回 <code>3</code>，才说明这一行的学号、姓名和成绩都读取完整。</p>
+<h2 id="八、文件路径在哪里"><a href="#八、文件路径在哪里" class="headerlink" title="八、文件路径在哪里"></a>八、文件路径在哪里</h2><p>如果写的是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>文件通常会生成在程序运行时的当前工作目录，不一定是源代码所在目录。</p>
+<p>在不同编辑器或 IDE 中，工作目录可能不同。如果找不到文件，可以使用绝对路径：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;D:/gerengbokedajian/blog/data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>Windows 路径中的反斜杠需要转义：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;D:\\gerengbokedajian\\blog\\data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>也可以使用正斜杠，C 语言和多数编译器都能识别。</p>
+<h2 id="九、文件关闭不能忘记"><a href="#九、文件关闭不能忘记" class="headerlink" title="九、文件关闭不能忘记"></a>九、文件关闭不能忘记</h2><p>打开文件后，应在使用结束时调用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fclose(fp);</span><br></pre></td></tr></table></figure>
+
+<p><code>fclose</code> 会刷新缓冲区、释放文件资源。如果程序异常退出，未关闭的文件可能导致最后一部分数据没有写入。</p>
+<p>如果有多个退出路径，每个路径都要确保关闭文件。更稳妥的结构是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"><span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/* 文件操作 */</span></span><br><span class="line"></span><br><span class="line">fclose(fp);</span><br><span class="line"><span class="keyword">return</span> <span class="number">0</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="十、常见错误"><a href="#十、常见错误" class="headerlink" title="十、常见错误"></a>十、常见错误</h2><ol>
+<li>打开文件后没有判断 <code>fp == NULL</code>；</li>
+<li>使用 <code>w</code> 模式时误以为旧数据会保留，实际上会被清空；</li>
+<li>想追加内容却使用了 <code>w</code>，应该使用 <code>a</code>；</li>
+<li>读取字符串时没有限制长度，可能造成越界；</li>
+<li><code>fscanf</code> 的格式和文件实际格式不一致；</li>
+<li>忘记 <code>fclose</code>；</li>
+<li>把文件路径写成错误的相对路径，导致找不到文件；</li>
+<li>用 <code>char</code> 接收 <code>fgetc</code> 的返回值，无法正确判断 <code>EOF</code>。</li>
+</ol>
+<p>文件操作的基本流程可以记成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">打开文件 → 判断是否成功 → 读写数据 → 关闭文件</span><br></pre></td></tr></table></figure>
+
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>输入若干学生的学号、姓名和成绩，将它们写入 <code>students.txt</code>。</li>
+<li>重新读取 <code>students.txt</code>，统计学生人数和平均成绩。</li>
+<li>使用 <code>fgets</code> 逐行读取一个文本文件，并输出每一行的行号。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-file-io/" data-id="cmy3soniy0006bouobggbhgg1" data-title="【C语言】文件读写入门：把数据真正保存到磁盘" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-c-string-array" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-string-array/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T07:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/26/c-string-array/">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>数组篇里提到过，字符数组和普通整数数组有一个重要区别：字符串需要一个结束标志。</p>
+<p>普通整数数组只要知道长度，就可以通过循环遍历；但字符串通常没有单独保存长度，程序依靠末尾的 <code>\0</code> 判断字符串在哪里结束。</p>
+<p>这一篇就把字符数组、字符串、输入输出和常用字符串函数串起来。</p>
+<h2 id="一、字符数组与字符串"><a href="#一、字符数组与字符串" class="headerlink" title="一、字符数组与字符串"></a>一、字符数组与字符串</h2><p>下面的写法定义了一个字符数组：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">6</span>] = &#123;<span class="string">&#x27;h&#x27;</span>, <span class="string">&#x27;e&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;l&#x27;</span>, <span class="string">&#x27;o&#x27;</span>, <span class="string">&#x27;\0&#x27;</span>&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>它在内存中是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">h e l l o \0</span><br></pre></td></tr></table></figure>
+
+<p><code>\0</code> 是字符串结束符，它不是字符 <code>&#39;0&#39;</code>，而是 ASCII 码为 <code>0</code> 的不可见字符。</p>
+<p>如果使用字符串常量初始化：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">6</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>编译器会自动在末尾添加 <code>\0</code>。因此 <code>&quot;hello&quot;</code> 虽然只有 5 个可见字符，但实际需要 6 个字符的空间。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">5</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>空间就不够，因为没有位置保存结束符。</p>
+<h2 id="二、字符串可以用-s-输出"><a href="#二、字符串可以用-s-输出" class="headerlink" title="二、字符串可以用 %s 输出"></a>二、字符串可以用 %s 输出</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">6</span>] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>%s</code> 需要传入字符串首地址。数组名 <code>str</code> 在大多数表达式中会转换为首元素地址，所以直接写 <code>str</code>。</p>
+<p><code>printf</code> 遇到 <code>\0</code> 就停止输出，不会把 <code>\0</code> 显示出来。</p>
+<h2 id="三、用-scanf-读取字符串"><a href="#三、用-scanf-读取字符串" class="headerlink" title="三、用 scanf 读取字符串"></a>三、用 scanf 读取字符串</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">scanf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br></pre></td></tr></table></figure>
+
+<p>但 <code>%s</code> 遇到空格、制表符或换行就会停止。如果输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello world</span><br></pre></td></tr></table></figure>
+
+<p><code>scanf(&quot;%s&quot;, str)</code> 只会读取 <code>hello</code>，<code>world</code> 会留在输入缓冲区中。</p>
+<p>另外，<code>%s</code> 不会检查数组容量。如果输入内容超过数组能保存的范围，就可能发生越界写入。</p>
+<p>更安全的写法是限制读取长度：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"><span class="built_in">scanf</span>(<span class="string">&quot;%19s&quot;</span>, str);</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>19</code> 表示最多读取 19 个字符，还要给 <code>\0</code> 预留一个位置。</p>
+<h2 id="四、读取带空格的一行"><a href="#四、读取带空格的一行" class="headerlink" title="四、读取带空格的一行"></a>四、读取带空格的一行</h2><p>如果要读取一整行，包括空格，可以使用 <code>fgets</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    fgets(str, <span class="keyword">sizeof</span>(str), <span class="built_in">stdin</span>);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>fgets</code> 的参数分别是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fgets(存储位置, 缓冲区大小, 文件流)</span><br></pre></td></tr></table></figure>
+
+<p><code>stdin</code> 表示标准输入，也就是键盘。</p>
+<p>需要注意，<code>fgets</code> 会把换行符 <code>\n</code> 也读进字符串。如果不希望输出时多出一个换行，可以手动处理：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    fgets(str, <span class="keyword">sizeof</span>(str), <span class="built_in">stdin</span>);</span><br><span class="line"></span><br><span class="line">    <span class="type">size_t</span> len = <span class="built_in">strlen</span>(str);</span><br><span class="line">    <span class="keyword">if</span> (len &gt; <span class="number">0</span> &amp;&amp; str[len - <span class="number">1</span>] == <span class="string">&#x27;\n&#x27;</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        str[len - <span class="number">1</span>] = <span class="string">&#x27;\0&#x27;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这段代码先找到字符串长度，如果最后一个字符是换行符，就把它替换成 <code>\0</code>。</p>
+<h2 id="五、strlen-计算字符串长度"><a href="#五、strlen-计算字符串长度" class="headerlink" title="五、strlen 计算字符串长度"></a>五、strlen 计算字符串长度</h2><p><code>strlen</code> 位于 <code>&lt;string.h&gt;</code> 中，它会从字符串开头开始计数，直到遇到 <code>\0</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;长度：%zu\n&quot;</span>, <span class="built_in">strlen</span>(str));</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">长度：5</span><br></pre></td></tr></table></figure>
+
+<p>注意：</p>
+<ul>
+<li><code>strlen</code> 不计算末尾的 <code>\0</code>；</li>
+<li><code>sizeof</code> 计算的是整个数组占用的字节数；</li>
+<li>如果字符串没有正确的 <code>\0</code>，<code>strlen</code> 可能继续向后读取，直到偶然遇到一个 <code>\0</code>。</li>
+</ul>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> str[<span class="number">5</span>] = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>由于没有空间保存 <code>\0</code>，<code>strlen(str)</code> 的结果不可靠。</p>
+<h2 id="六、逐个字符遍历字符串"><a href="#六、逐个字符遍历字符串" class="headerlink" title="六、逐个字符遍历字符串"></a>六、逐个字符遍历字符串</h2><p>字符串可以通过下标访问：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; str[i] != <span class="string">&#x27;\0&#x27;</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%c &quot;</span>, str[i]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">h e l l o</span><br></pre></td></tr></table></figure>
+
+<p>循环条件不是固定写 <code>i &lt; 5</code>，而是判断：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">str[i] != <span class="string">&#x27;\0&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>这样即使字符串长度发生变化，也不需要手动修改循环次数。</p>
+<h2 id="七、字符串复制不能直接赋值"><a href="#七、字符串复制不能直接赋值" class="headerlink" title="七、字符串复制不能直接赋值"></a>七、字符串复制不能直接赋值</h2><p>下面的写法是错误的：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"><span class="type">char</span> b[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">b = a;</span><br></pre></td></tr></table></figure>
+
+<p>数组名不能像普通变量一样直接赋值。复制字符串可以使用 <code>strcpy</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">char</span> b[<span class="number">20</span>];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">strcpy</span>(b, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, b);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>strcpy</code> 会把源字符串连同 <code>\0</code> 一起复制到目标数组。</p>
+<p>但要保证目标数组足够大。如果目标数组只有 6 个字符，而源字符串更长，就会越界。更安全的方式可以使用 <code>strncpy</code>，并手动补上结束符：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">strncpy</span>(b, a, <span class="keyword">sizeof</span>(b) - <span class="number">1</span>);</span><br><span class="line">b[<span class="keyword">sizeof</span>(b) - <span class="number">1</span>] = <span class="string">&#x27;\0&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="八、字符串比较不能直接用"><a href="#八、字符串比较不能直接用" class="headerlink" title="八、字符串比较不能直接用 &#x3D;&#x3D;"></a>八、字符串比较不能直接用 &#x3D;&#x3D;</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"><span class="type">char</span> b[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (a == b)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;相等\n&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>a == b</code> 比较的是两个数组的首地址，不是字符串内容。即使内容相同，两个数组的地址也可能不同。</p>
+<p>比较字符串内容应使用 <code>strcmp</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> a[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line">    <span class="type">char</span> b[] = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (<span class="built_in">strcmp</span>(a, b) == <span class="number">0</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;字符串相同\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;字符串不同\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>strcmp</code> 的返回值含义是：</p>
+<ul>
+<li>返回 <code>0</code>：两个字符串相同；</li>
+<li>返回负数：第一个字符串小于第二个；</li>
+<li>返回正数：第一个字符串大于第二个。</li>
+</ul>
+<h2 id="九、字符串拼接"><a href="#九、字符串拼接" class="headerlink" title="九、字符串拼接"></a>九、字符串拼接</h2><p><code>strcat</code> 可以把第二个字符串拼接到第一个字符串后面：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">char</span> str[<span class="number">30</span>] = <span class="string">&quot;hello &quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">strcat</span>(str, <span class="string">&quot;world&quot;</span>);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, str);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hello world</span><br></pre></td></tr></table></figure>
+
+<p>目标数组必须有足够空间，否则可能越界。</p>
+<h2 id="十、常见错误总结"><a href="#十、常见错误总结" class="headerlink" title="十、常见错误总结"></a>十、常见错误总结</h2><ol>
+<li>忘记字符串结束符 <code>\0</code>；</li>
+<li>字符数组容量刚好等于可见字符数量，没有给 <code>\0</code> 留位置；</li>
+<li>使用 <code>scanf(&quot;%s&quot;)</code> 读取带空格的字符串；</li>
+<li><code>scanf</code> 读取时没有限制长度，导致缓冲区溢出；</li>
+<li>用 <code>==</code> 比较字符串内容；</li>
+<li>用 <code>=</code> 直接复制字符串；</li>
+<li>把 <code>strlen</code> 和 <code>sizeof</code> 混为一谈；</li>
+<li><code>fgets</code> 读取的换行符没有处理。</li>
+</ol>
+<p>字符串的核心其实只有一句话：<strong>C 语言没有单独的字符串类型，字符串就是以 <code>\0</code> 结尾的字符数组。</strong></p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>输入一个字符串，统计其中字母、数字和其他字符的数量。</li>
+<li>输入一个字符串，判断它是否为回文，例如 <code>level</code>。</li>
+<li>使用 <code>fgets</code> 读取一行字符串，去掉末尾的换行符后输出。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-string-array/" data-id="cmy3sonj0000jbouodqg37g6r" data-title="【C语言】字符串与字符数组：为什么字符串末尾要有 \0？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-c-pointer-intro" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-pointer-intro/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T06:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/26/c-pointer-intro/">【C语言】指针入门：地址、解引用和指针到底在指什么？</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>前面讲函数参数传递时，我们已经见过 <code>&amp;x</code> 和 <code>int *a</code>。当时只把它理解成“把变量地址传给函数”，但指针本身仍然是 C 语言里最容易让人发懵的部分。</p>
+<p>这一篇不急着讲复杂的多级指针和函数指针，只把最基础的三个问题弄清楚：</p>
+<ul>
+<li>地址是什么？</li>
+<li>指针是什么？</li>
+<li><code>&amp;</code> 和 <code>*</code> 分别表示什么？</li>
+</ul>
+<p>理解这三个问题后，再看指针与数组、函数传参，就会顺很多。</p>
+<h2 id="一、内存可以看成一排房间"><a href="#一、内存可以看成一排房间" class="headerlink" title="一、内存可以看成一排房间"></a>一、内存可以看成一排房间</h2><p>程序运行时，变量会被放在内存里。每个内存位置都有一个编号，这个编号就是地址。</p>
+<p>可以把内存想象成一排房间：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">房间号：1000  1001  1002  1003</span><br><span class="line">里面住： 10    20    30    40</span><br></pre></td></tr></table></figure>
+
+<p>如果定义：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>那么 <code>a</code> 这个变量会占用一块内存，假设它的起始地址是 <code>1000</code>。</p>
+<p>我们平时写 <code>a</code>，是在访问房间里的值；而 <code>&amp;a</code> 是在询问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a 这个房间的门牌号是多少？</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%p\n&quot;</span>, &amp;a);</span><br></pre></td></tr></table></figure>
+
+<p>可能输出类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">000000000061FE1C</span><br></pre></td></tr></table></figure>
+
+<p>这个十六进制数字就是 <code>a</code> 的地址。每次运行时地址可能不同，不需要把它记下来。</p>
+<h2 id="二、指针是存放地址的变量"><a href="#二、指针是存放地址的变量" class="headerlink" title="二、指针是存放地址的变量"></a>二、指针是存放地址的变量</h2><p>指针变量和普通变量的区别是：普通变量存放数据，指针变量存放地址。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<ul>
+<li><code>a</code> 是一个整数变量，值为 <code>10</code>；</li>
+<li><code>p</code> 是一个指向 <code>int</code> 的指针变量；</li>
+<li><code>&amp;a</code> 取得 <code>a</code> 的地址；</li>
+<li><code>p</code> 保存这个地址。</li>
+</ul>
+<p>可以画成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">p 里保存的是 a 的地址</span><br><span class="line">p ──────&gt; a = 10</span><br></pre></td></tr></table></figure>
+
+<p><code>int *p</code> 中的 <code>*</code> 表示 <code>p</code> 是指针类型。它不是乘法，也不是在说 <code>p</code> 等于某个数。</p>
+<h2 id="三、-和-的区别"><a href="#三、-和-的区别" class="headerlink" title="三、&amp; 和 * 的区别"></a>三、&amp; 和 * 的区别</h2><p><code>&amp;</code> 和 <code>*</code> 在不同位置有不同含义。</p>
+<h3 id="1-定义指针时的"><a href="#1-定义指针时的" class="headerlink" title="1. 定义指针时的 *"></a>1. 定义指针时的 *</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>*</code> 表示“<code>p</code> 是一个指针”。</p>
+<h3 id="2-使用指针时的"><a href="#2-使用指针时的" class="headerlink" title="2. 使用指针时的 *"></a>2. 使用指针时的 *</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>*p</code> 表示“访问 <code>p</code> 指向的那个变量”，也叫解引用。</p>
+<p>完整例子：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line">    <span class="type">int</span> *p = &amp;a;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;a = %d\n&quot;</span>, a);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;p 保存的地址 = %p\n&quot;</span>, p);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;p 指向的值 = %d\n&quot;</span>, *p);</span><br><span class="line"></span><br><span class="line">    *p = <span class="number">20</span>;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;修改后 a = %d\n&quot;</span>, a);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出可能是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a = 10</span><br><span class="line">p 保存的地址 = 000000000061FE1C</span><br><span class="line">p 指向的值 = 10</span><br><span class="line">修改后 a = 20</span><br></pre></td></tr></table></figure>
+
+<p>关键在这一行：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>它不是把 <code>20</code> 放进 <code>p</code>，而是把 <code>20</code> 放进 <code>p</code> 所指向的变量 <code>a</code>。所以 <code>a</code> 也变成了 <code>20</code>。</p>
+<h2 id="四、指针的类型不能随便写"><a href="#四、指针的类型不能随便写" class="headerlink" title="四、指针的类型不能随便写"></a>四、指针的类型不能随便写</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>这里 <code>p</code> 的类型是 <code>int *</code>，意思是它指向一个 <code>int</code> 类型的数据。</p>
+<p>如果写成：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">double</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>就可能出现类型不匹配。虽然地址本身都是一串编号，但不同类型的数据占用的字节数和解释方式不同，指针类型告诉编译器应该如何读取这块内存。</p>
+<p>因此，通常应保持：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>而不是让 <code>int</code> 的地址交给 <code>double *</code>。</p>
+<h2 id="五、空指针"><a href="#五、空指针" class="headerlink" title="五、空指针"></a>五、空指针</h2><p>如果暂时不知道指针应该指向哪里，可以先初始化为 <code>NULL</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>NULL</code> 表示空指针，也就是当前没有指向有效内存。</p>
+<p>但要注意：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>这是错误的。因为 <code>p</code> 没有指向真实变量，解引用空指针可能导致程序崩溃。</p>
+<p>正确做法是先让它指向一个有效变量：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> *p = &amp;a;</span><br><span class="line">*p = <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>或者在使用前判断：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (p != <span class="literal">NULL</span>)</span><br><span class="line">&#123;</span><br><span class="line">    *p = <span class="number">20</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="六、指针和函数传参"><a href="#六、指针和函数传参" class="headerlink" title="六、指针和函数传参"></a>六、指针和函数传参</h2><p>前面的交换函数已经用到了指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">swap</span><span class="params">(<span class="type">int</span> *a, <span class="type">int</span> *b)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> temp = *a;</span><br><span class="line">    *a = *b;</span><br><span class="line">    *b = temp;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>调用时：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> x = <span class="number">10</span>;</span><br><span class="line"><span class="type">int</span> y = <span class="number">20</span>;</span><br><span class="line">swap(&amp;x, &amp;y);</span><br></pre></td></tr></table></figure>
+
+<p>这里的执行过程是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&amp;x 把 x 的地址交给 a</span><br><span class="line">&amp;y 把 y 的地址交给 b</span><br><span class="line"></span><br><span class="line">*a 找到 x</span><br><span class="line">*b 找到 y</span><br></pre></td></tr></table></figure>
+
+<p>所以函数内部修改的是 <code>x</code> 和 <code>y</code> 本身，而不是它们的副本。</p>
+<p>如果只写：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">swap</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span></span><br></pre></td></tr></table></figure>
+
+<p>函数得到的只是 <code>x</code>、<code>y</code> 的值副本，交换不会影响外面的变量。</p>
+<h2 id="七、指针和数组"><a href="#七、指针和数组" class="headerlink" title="七、指针和数组"></a>七、指针和数组</h2><p>数组名在大多数表达式中会转换为指向首元素的指针。</p>
+<p>例如：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>&#125;;</span><br><span class="line"><span class="type">int</span> *p = a;</span><br></pre></td></tr></table></figure>
+
+<p>这里 <code>p</code> 指向 <code>a[0]</code>。</p>
+<p>下面两种访问方式等价：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, a[<span class="number">1</span>]);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d\n&quot;</span>, *(p + <span class="number">1</span>));</span><br></pre></td></tr></table></figure>
+
+<p>因为：</p>
+<ul>
+<li><code>a[1]</code> 表示数组第二个元素；</li>
+<li><code>p + 1</code> 表示从当前位置向后移动一个 <code>int</code> 元素；</li>
+<li><code>*(p + 1)</code> 表示访问移动后指向的元素。</li>
+</ul>
+<p>完整例子：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>&#125;;</span><br><span class="line">    <span class="type">int</span> *p = a;</span><br><span class="line">    <span class="type">int</span> i;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">3</span>; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, *(p + i));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">10 20 30</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>p + 1</code> 不是简单地把地址数字加一，而是移动一个元素的大小。如果 <code>int</code> 占 4 个字节，那么 <code>p + 1</code> 实际会向后移动 4 个字节。</p>
+<h2 id="八、用指针遍历数组"><a href="#八、用指针遍历数组" class="headerlink" title="八、用指针遍历数组"></a>八、用指针遍历数组</h2><p>除了下标写法，也可以让指针不断向后移动：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> a[<span class="number">5</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>&#125;;</span><br><span class="line">    <span class="type">int</span> *p = a;</span><br><span class="line">    <span class="type">int</span> *end = a + <span class="number">5</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (p &lt; end)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, *p);</span><br><span class="line">        p++;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<ul>
+<li><code>p</code> 从 <code>a[0]</code> 开始；</li>
+<li><code>end</code> 指向数组最后一个元素之后的位置；</li>
+<li><code>p++</code> 让指针移动到下一个元素；</li>
+<li>当 <code>p == end</code> 时停止。</li>
+</ul>
+<p>注意，<code>end</code> 指向的是 <code>a[5]</code> 之后的位置，不能解引用它，因为 <code>a[5]</code> 本身已经越界。它只适合作为循环结束的边界。</p>
+<h2 id="九、指针的常见错误"><a href="#九、指针的常见错误" class="headerlink" title="九、指针的常见错误"></a>九、指针的常见错误</h2><p>第一，未初始化就使用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>p</code> 里可能是随机地址，解引用它非常危险。</p>
+<p>第二，空指针解引用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> *p = <span class="literal">NULL</span>;</span><br><span class="line">*p = <span class="number">10</span>;</span><br></pre></td></tr></table></figure>
+
+<p>第三，指针类型不匹配：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"><span class="type">double</span> *p = &amp;a;</span><br></pre></td></tr></table></figure>
+
+<p>第四，数组越界后继续移动指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line"><span class="type">int</span> *p = a;</span><br><span class="line"></span><br><span class="line">p += <span class="number">5</span>;</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d&quot;</span>, *p);</span><br></pre></td></tr></table></figure>
+
+<p>这已经超出数组范围，结果不可预测。</p>
+<p>第五，把数组名当成普通变量重新赋值：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> a[<span class="number">3</span>] = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">a = a + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>数组名不是可以随意修改的普通指针变量，这种写法会报错。</p>
+<h2 id="十、我现在的理解"><a href="#十、我现在的理解" class="headerlink" title="十、我现在的理解"></a>十、我现在的理解</h2><p>指针并不是“神秘的地址魔法”，它本质上只是一个保存地址的变量。</p>
+<p>可以记住三句话：</p>
+<ul>
+<li><code>&amp;变量</code>：取地址；</li>
+<li><code>*指针</code>：访问指针指向的内容；</li>
+<li><code>指针类型</code>：说明它指向的数据是什么类型。</li>
+</ul>
+<p>函数需要修改外部变量时，要传地址；数组传参时，传递的是首元素地址；遍历数组时，可以用下标，也可以用指针移动。</p>
+<p>当然，指针还有二级指针、动态内存、字符串指针、函数指针等内容。但在入门阶段，先把“地址、解引用、指针与数组”这三件事弄清楚，后面的内容才不会变成死记硬背。</p>
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>定义一个整数变量和一个指针，让指针指向该变量，通过指针把变量的值改成 <code>100</code>。</li>
+<li>写一个函数 <code>add_one</code>，接收一个 <code>int *</code> 参数，在函数内部把指向的值加一。</li>
+<li>使用指针遍历一个长度为 <code>5</code> 的数组，并输出所有元素。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-pointer-intro/" data-id="cmy3soniz000cbouobg531wd5" data-title="【C语言】指针入门：地址、解引用和指针到底在指什么？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
     <article id="post-c-functions-parameters" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
     <a href="/2026/12/26/c-functions-parameters/" class="article-date">
@@ -238,7 +743,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/26/c-functions-parameters/" data-id="cmy3sg72h0007t8uobk4jac0w" data-title="【C语言】函数与参数传递：为什么改了形参，实参却没变？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/26/c-functions-parameters/" data-id="cmy3soniy0007bouohho040j1" data-title="【C语言】函数与参数传递：为什么改了形参，实参却没变？" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -412,7 +917,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/26/c-array-boundary/" data-id="cmy3sg72e0001t8uo5j809h27" data-title="【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/26/c-array-boundary/" data-id="cmy3soniw0002bouoh6ra4aeb" data-title="【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -637,7 +1142,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/26/c-scanf-printf/" data-id="cmy3sg72i000at8uohfqygujm" data-title="【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/26/c-scanf-printf/" data-id="cmy3soniz000dbouo35ej2qns" data-title="【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -879,7 +1384,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/26/c-loop-boundary/" data-id="cmy3sg72i000ct8uo7qa4ebad" data-title="【C语言】循环边界：为什么我的程序总是多跑一次？" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/26/c-loop-boundary/" data-id="cmy3soniz0008bouoe2b565t9" data-title="【C语言】循环边界：为什么我的程序总是多跑一次？" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1141,7 +1646,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3sg72i0008t8uoa0vr6ksv" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/c-env-setup/" data-id="cmy3sonix0003bouog0rfdb5k" data-title="C语言环境配置：第一次让 Hello World 跑起来" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1207,7 +1712,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://yean995.github.io/2026/12/25/opening/" data-id="cmy3sg72j000et8uo038a8fpk" data-title="开卷帖：欢迎来到東野安的代码江湖" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      <a data-url="https://yean995.github.io/2026/12/25/opening/" data-id="cmy3sonj0000hbouod0bv0yxd" data-title="开卷帖：欢迎来到東野安的代码江湖" class="article-share-link"><span class="fa fa-share">分享</span></a>
       
       
       
@@ -1234,23 +1739,23 @@
       <ul>
         
           <li>
+            <a href="/2026/12/26/c-file-io/">【C语言】文件读写入门：把数据真正保存到磁盘</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-string-array/">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-pointer-intro/">【C语言】指针入门：地址、解引用和指针到底在指什么？</a>
+          </li>
+        
+          <li>
             <a href="/2026/12/26/c-functions-parameters/">【C语言】函数与参数传递：为什么改了形参，实参却没变？</a>
           </li>
         
           <li>
             <a href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/26/c-scanf-printf/">【C语言】scanf 与 printf：输入输出里的空格、换行和 &amp;</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/26/c-loop-boundary/">【C语言】循环边界：为什么我的程序总是多跑一次？</a>
-          </li>
-        
-          <li>
-            <a href="/2026/12/25/c-env-setup/">C语言环境配置：第一次让 Hello World 跑起来</a>
           </li>
         
       </ul>
@@ -1282,7 +1787,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">标签</h3>
     <div class="widget">
-      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E8%BF%94%E5%9B%9E%E5%80%BC%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、函数、参数传递、指针、返回值、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E8%BF%94%E5%9B%9E%E5%80%BC%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、函数、参数传递、指针、返回值、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
     </div>
   </div>
 

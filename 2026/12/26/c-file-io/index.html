@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>【C语言】文件读写入门：把数据真正保存到磁盘 | 東野安的代码江湖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="从文件指针、打开模式、读写函数和关闭文件开始，理解程序退出后数据为什么还能保留。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【C语言】文件读写入门：把数据真正保存到磁盘">
+<meta property="og:url" content="https://yean995.github.io/2026/12/26/c-file-io/index.html">
+<meta property="og:site_name" content="東野安的代码江湖">
+<meta property="og:description" content="从文件指针、打开模式、读写函数和关闭文件开始，理解程序退出后数据为什么还能保留。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-26T08:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T08:00:00.000Z">
+<meta property="article:author" content="陈麒安">
+<meta property="article:tag" content="C语言、文件操作、fopen、fprintf、fscanf、学习复盘">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="東野安的代码江湖" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+<link rel="stylesheet" href="/custom.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">東野安的代码江湖</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">以代码为剑，以报错为师</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">山门</a>
+        
+          <a class="main-nav-link" href="/archives/">江湖档案</a>
+        
+          <a class="main-nav-link" href="/">首页</a>
+        
+          <a class="main-nav-link" href="/archives/">归档</a>
+        
+          <a class="main-nav-link" href="/categories/">分类</a>
+        
+          <a class="main-nav-link" href="/tags/">标签</a>
+        
+          <a class="main-nav-link" href="/about/">关于</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://yean995.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-c-file-io" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/26/c-file-io/" class="article-date">
+  <time class="dt-published" datetime="2026-12-26T08:00:00.000Z" itemprop="datePublished">2026-12-26</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      【C语言】文件读写入门：把数据真正保存到磁盘
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>前面的程序有一个共同特点：数据只存在于运行期间。程序一结束，变量和数组里的内容就消失了。</p>
+<p>如果想让数据在关闭程序后仍然存在，就需要把它写入文件。文件操作可以理解成：程序通过一个“文件指针”找到磁盘上的文件，然后像操作数据流一样读取或写入内容。</p>
+<p>这一篇只讲最常用的文件读写流程，不深入复杂的二进制文件和随机访问。</p>
+<h2 id="一、文件指针"><a href="#一、文件指针" class="headerlink" title="一、文件指针"></a>一、文件指针</h2><p>打开文件时，通常会得到一个 <code>FILE *</code> 类型的指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp;</span><br></pre></td></tr></table></figure>
+
+<p><code>FILE</code> 是标准库提供的结构体类型，里面保存了文件位置、缓冲区状态等信息。我们不需要手动分析它的内部结构，只需要通过 <code>fp</code> 操作文件。</p>
+<p>打开文件使用 <code>fopen</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>第一个参数是文件名，第二个参数是打开模式。</p>
+<p>常见模式如下：</p>
+<ul>
+<li><code>r</code>：只读打开文本文件，文件必须存在；</li>
+<li><code>w</code>：写入打开文本文件，文件不存在则创建，已存在则清空；</li>
+<li><code>a</code>：追加写入，文件不存在则创建，已有内容不会被覆盖；</li>
+<li><code>rb</code>：以二进制方式只读打开；</li>
+<li><code>wb</code>：以二进制方式写入；</li>
+<li><code>ab</code>：以二进制方式追加。</li>
+</ul>
+<h2 id="二、打开文件后必须判断是否成功"><a href="#二、打开文件后必须判断是否成功" class="headerlink" title="二、打开文件后必须判断是否成功"></a>二、打开文件后必须判断是否成功</h2><p><code>fopen</code> 成功时返回文件指针，失败时返回 <code>NULL</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果文件路径错误、没有写入权限或者磁盘不可用，<code>fopen</code> 可能失败。此时继续使用 <code>fp</code> 会出问题，所以必须先判断。</p>
+<h2 id="三、把数据写入文件"><a href="#三、把数据写入文件" class="headerlink" title="三、把数据写入文件"></a>三、把数据写入文件</h2><p><code>fprintf</code> 的用法和 <code>printf</code> 很像，只是第一个参数是文件指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;姓名：%s\n&quot;</span>, <span class="string">&quot;東野安&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;年龄：%d\n&quot;</span>, <span class="number">18</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;成绩：%.1f\n&quot;</span>, <span class="number">92.5</span>);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>程序运行后，会在当前工作目录生成 <code>data.txt</code>，内容为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">姓名：東野安</span><br><span class="line">年龄：18</span><br><span class="line">成绩：92.5</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>w</code> 模式会清空原有内容。如果想保留旧数据并在末尾添加，应使用 <code>a</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;a&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h2 id="四、从文件读取数据"><a href="#四、从文件读取数据" class="headerlink" title="四、从文件读取数据"></a>四、从文件读取数据</h2><p><code>fscanf</code> 的用法和 <code>scanf</code> 类似，只是第一个参数是文件指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">char</span> name[<span class="number">20</span>];</span><br><span class="line">    <span class="type">int</span> age;</span><br><span class="line">    <span class="type">double</span> score;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;姓名：%s\n&quot;</span>, name);</span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;年龄：%d\n&quot;</span>, &amp;age);</span><br><span class="line">    <span class="built_in">fscanf</span>(fp, <span class="string">&quot;成绩：%lf\n&quot;</span>, &amp;score);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;姓名：%s\n&quot;</span>, name);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;年龄：%d\n&quot;</span>, age);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;成绩：%.1f\n&quot;</span>, score);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果文件内容和格式与 <code>fscanf</code> 的格式字符串不一致，读取可能失败。因此，实际项目中最好检查 <code>fscanf</code> 的返回值。</p>
+<h2 id="五、用-fgets-读取一行"><a href="#五、用-fgets-读取一行" class="headerlink" title="五、用 fgets 读取一行"></a>五、用 fgets 读取一行</h2><p>如果文件中包含空格，或者想整行读取，可以使用 <code>fgets</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="type">char</span> line[<span class="number">100</span>];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (fgets(line, <span class="keyword">sizeof</span>(line), fp) != <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%s&quot;</span>, line);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>fgets</code> 每次读取一行，直到文件结束。它会保留换行符，所以这里使用 <code>printf(&quot;%s&quot;, line)</code>，不需要额外添加 <code>\n</code>。</p>
+<p>当读到文件末尾时，<code>fgets</code> 返回 <code>NULL</code>，循环结束。</p>
+<h2 id="六、逐个字符读取"><a href="#六、逐个字符读取" class="headerlink" title="六、逐个字符读取"></a>六、逐个字符读取</h2><p><code>fgetc</code> 每次读取一个字符，返回值是 <code>int</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="type">int</span> ch;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;文件打开失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> ((ch = fgetc(fp)) != EOF)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">putchar</span>(ch);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>ch</code> 必须是 <code>int</code>，因为 <code>EOF</code> 通常是 <code>-1</code>。如果使用 <code>char</code>，可能无法正确判断文件结束。</p>
+<h2 id="七、写入和读取一组学生数据"><a href="#七、写入和读取一组学生数据" class="headerlink" title="七、写入和读取一组学生数据"></a>七、写入和读取一组学生数据</h2><p>下面是一个更完整的例子。程序先把三名学生的信息写入文件，再重新读取并输出。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    FILE *fp = fopen(<span class="string">&quot;students.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;写入文件失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;1 東野安 90\n&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;2 陈麒安 95\n&quot;</span>);</span><br><span class="line">    <span class="built_in">fprintf</span>(fp, <span class="string">&quot;3 林晚 88\n&quot;</span>);</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line"></span><br><span class="line">    fp = fopen(<span class="string">&quot;students.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;读取文件失败\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> id;</span><br><span class="line">    <span class="type">char</span> name[<span class="number">20</span>];</span><br><span class="line">    <span class="type">int</span> score;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (<span class="built_in">fscanf</span>(fp, <span class="string">&quot;%d %s %d&quot;</span>, &amp;id, name, &amp;score) == <span class="number">3</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;学号：%d，姓名：%s，成绩：%d\n&quot;</span>, id, name, score);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    fclose(fp);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">学号：1，姓名：東野安，成绩：90</span><br><span class="line">学号：2，姓名：陈麒安，成绩：95</span><br><span class="line">学号：3，姓名：林晚，成绩：88</span><br></pre></td></tr></table></figure>
+
+<p>这里使用 <code>fscanf</code> 的返回值判断是否成功读取了三个数据。只有返回 <code>3</code>，才说明这一行的学号、姓名和成绩都读取完整。</p>
+<h2 id="八、文件路径在哪里"><a href="#八、文件路径在哪里" class="headerlink" title="八、文件路径在哪里"></a>八、文件路径在哪里</h2><p>如果写的是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>文件通常会生成在程序运行时的当前工作目录，不一定是源代码所在目录。</p>
+<p>在不同编辑器或 IDE 中，工作目录可能不同。如果找不到文件，可以使用绝对路径：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;D:/gerengbokedajian/blog/data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>Windows 路径中的反斜杠需要转义：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fopen(<span class="string">&quot;D:\\gerengbokedajian\\blog\\data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>也可以使用正斜杠，C 语言和多数编译器都能识别。</p>
+<h2 id="九、文件关闭不能忘记"><a href="#九、文件关闭不能忘记" class="headerlink" title="九、文件关闭不能忘记"></a>九、文件关闭不能忘记</h2><p>打开文件后，应在使用结束时调用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">fclose(fp);</span><br></pre></td></tr></table></figure>
+
+<p><code>fclose</code> 会刷新缓冲区、释放文件资源。如果程序异常退出，未关闭的文件可能导致最后一部分数据没有写入。</p>
+<p>如果有多个退出路径，每个路径都要确保关闭文件。更稳妥的结构是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">FILE *fp = fopen(<span class="string">&quot;data.txt&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"><span class="keyword">if</span> (fp == <span class="literal">NULL</span>)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/* 文件操作 */</span></span><br><span class="line"></span><br><span class="line">fclose(fp);</span><br><span class="line"><span class="keyword">return</span> <span class="number">0</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="十、常见错误"><a href="#十、常见错误" class="headerlink" title="十、常见错误"></a>十、常见错误</h2><ol>
+<li>打开文件后没有判断 <code>fp == NULL</code>；</li>
+<li>使用 <code>w</code> 模式时误以为旧数据会保留，实际上会被清空；</li>
+<li>想追加内容却使用了 <code>w</code>，应该使用 <code>a</code>；</li>
+<li>读取字符串时没有限制长度，可能造成越界；</li>
+<li><code>fscanf</code> 的格式和文件实际格式不一致；</li>
+<li>忘记 <code>fclose</code>；</li>
+<li>把文件路径写成错误的相对路径，导致找不到文件；</li>
+<li>用 <code>char</code> 接收 <code>fgetc</code> 的返回值，无法正确判断 <code>EOF</code>。</li>
+</ol>
+<p>文件操作的基本流程可以记成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">打开文件 → 判断是否成功 → 读写数据 → 关闭文件</span><br></pre></td></tr></table></figure>
+
+<h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><ol>
+<li>输入若干学生的学号、姓名和成绩，将它们写入 <code>students.txt</code>。</li>
+<li>重新读取 <code>students.txt</code>，统计学生人数和平均成绩。</li>
+<li>使用 <code>fgets</code> 逐行读取一个文本文件，并输出每一行的行号。</li>
+</ol>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://yean995.github.io/2026/12/26/c-file-io/" data-id="cmy3soniy0006bouobggbhgg1" data-title="【C语言】文件读写入门：把数据真正保存到磁盘" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/26/c-string-array/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/26/c-file-io/">【C语言】文件读写入门：把数据真正保存到磁盘</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-string-array/">【C语言】字符串与字符数组：为什么字符串末尾要有 \0？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-pointer-intro/">【C语言】指针入门：地址、解引用和指针到底在指什么？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-functions-parameters/">【C语言】函数与参数传递：为什么改了形参，实参却没变？</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/26/c-array-boundary/">【C语言】数组越界：为什么 a[n] 会让程序悄悄出错？</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BB%A3%E7%A0%81%E7%AD%91%E5%9F%BA/">代码筑基</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%B7%A5%E5%85%B7%E7%A7%98%E5%8D%B7/">工具秘卷</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%B1%9F%E6%B9%96%E6%9D%82%E8%B0%88/">江湖杂谈</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80/" rel="tag">C语言</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81scanf%E3%80%81printf%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、scanf、printf、输入输出、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E8%BF%94%E5%9B%9E%E5%80%BC%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、函数、参数传递、指针、返回值、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E3%80%81scanf%E3%80%81strlen%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、字符串、字符数组、scanf、strlen、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%8C%87%E9%92%88%E3%80%81%E5%9C%B0%E5%9D%80%E3%80%81%E8%A7%A3%E5%BC%95%E7%94%A8%E3%80%81%E5%87%BD%E6%95%B0%E4%BC%A0%E5%8F%82%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、指针、地址、解引用、函数传参、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%95%B0%E7%BB%84%E3%80%81%E4%B8%8B%E6%A0%87%E3%80%81%E8%B6%8A%E7%95%8C%E3%80%81%E8%BE%B9%E7%95%8C%E6%9D%A1%E4%BB%B6%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、数组、下标、越界、边界条件、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80%E3%80%81%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C%E3%80%81fopen%E3%80%81fprintf%E3%80%81fscanf%E3%80%81%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">C语言、文件操作、fopen、fprintf、fscanf、学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Dev-C/" rel="tag">Dev-C++</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Visual-Studio/" rel="tag">Visual Studio</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" rel="tag">个人成长</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B1%9F%E6%B9%96/" rel="tag">代码江湖</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E5%BC%80%E7%AF%87/" rel="tag">博客开篇</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%A4%B4%E6%AD%8C/" rel="tag">头歌</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%A6%E4%B9%A0%E5%A4%8D%E7%9B%98/" rel="tag">学习复盘</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BE%AA%E7%8E%AF/" rel="tag">循环</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%B0%E7%BB%84/" rel="tag">数组</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" rel="tag">环境配置</a></li></ul>
+    </div>
+  </div>
+
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 陈麒安<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">山门</a>
+  
+    <a href="/archives/" class="mobile-nav-link">江湖档案</a>
+  
+    <a href="/" class="mobile-nav-link">首页</a>
+  
+    <a href="/archives/" class="mobile-nav-link">归档</a>
+  
+    <a href="/categories/" class="mobile-nav-link">分类</a>
+  
+    <a href="/tags/" class="mobile-nav-link">标签</a>
+  
+    <a href="/about/" class="mobile-nav-link">关于</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
