@@ -110,3 +110,37 @@ code {
     background-attachment: scroll;
   }
 }
+
+/* 修复代码块每行被撑成大段空白 */
+.highlight table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.highlight td.code {
+  padding: 0;
+}
+
+.highlight pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.highlight .code pre {
+  margin: 0;
+  padding: 0;
+}
+
+.highlight .line {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+}
+
+.highlight .line br {
+  display: none;
+}
