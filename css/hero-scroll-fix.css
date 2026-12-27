@@ -1,0 +1,128 @@
+/* ===== 最终：固定背景、Hero滚动、手机侧边栏 ===== */
+.site-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: -9999 !important;
+  pointer-events: none !important;
+
+cat > source/css/hero-scroll-fix.css <<'EOF'
+/* ===== 最终：固定背景、Hero滚动、手机侧边栏 ===== */
+.site-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: -9999 !important;
+  pointer-events: none !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-attachment: scroll !important;
+}
+
+html,
+body {
+  width: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  background: #101820 !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+body[data-home="1"] .hero-screen,
+.hero-screen {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+
+#main {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.hero-scroll {
+  z-index: 30 !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 768px) {
+  .site-bg {
+    background-image: url("/images/background-mobile.jpg") !important;
+  }
+
+  .hero-screen {
+    height: 100svh !important;
+    min-height: 100svh !important;
+  }
+
+  #sidebar {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    max-width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #content,
+  #main .content,
+  .main-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  #mobile-nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: min(80vw, 320px) !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    padding: 30px 22px !important;
+    background:
+      linear-gradient(180deg, rgba(9, 13, 17, 0.98), rgba(16, 24, 32, 0.97)) !important;
+    border-right: 1px solid rgba(220, 199, 151, 0.24) !important;
+    box-shadow: 14px 0 44px rgba(0, 0, 0, 0.62) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    overflow-y: auto !important;
+    z-index: 10001 !important;
+  }
+
+  #mobile-nav .main-nav-link {
+    display: block !important;
+    padding: 14px 10px !important;
+    color: rgba(238, 229, 207, 0.94) !important;
+    border-bottom: 1px solid rgba(220, 199, 151, 0.13) !important;
+    font-size: 16px !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  #mobile-nav .main-nav-link:hover,
+  #mobile-nav .main-nav-link.active {
+    color: #e8d39b !important;
+    background: rgba(220, 199, 151, 0.08) !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .site-bg {
+    background-image: url("/images/background.jpg") !important;
+  }
+}
