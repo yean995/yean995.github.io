@@ -753,13 +753,38 @@ body:not(.hero-home) #banner {
 .hero-subtitle {
   margin-top: 24px;
   font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", serif;
-  font-size: clamp(15px, 1.9vw, 20px);
+  font-size: clamp(16px, 2vw, 22px);
   font-weight: 400;
-  letter-spacing: 0.38em;
-  text-indent: 0.38em;
-  color: rgba(238, 229, 207, 0.88);
+  letter-spacing: 0.30em;
+  text-indent: 0.30em;
+  line-height: 1.9;
+  color: rgba(238, 229, 207, 0.92);
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
 }
+
+.hero-subtitle::before,
+.hero-subtitle::after {
+  content: "";
+  display: inline-block;
+  width: clamp(32px, 4vw, 52px);
+  height: 1px;
+  vertical-align: middle;
+  margin: 0 18px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(220, 199, 151, 0.72)
+  );
+}
+
+.hero-subtitle::after {
+  background: linear-gradient(
+    90deg,
+    rgba(220, 199, 151, 0.72),
+    transparent
+  );
+}
+
 
 /* 按钮弱化，不抢标题 */
 .hero-socials {
@@ -836,10 +861,38 @@ body:not(.hero-home) #banner {
 
   .hero-subtitle {
     margin-top: 20px;
-    font-size: 14px;
-    letter-spacing: 0.26em;
-    text-indent: 0.26em;
+    font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", serif;
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    line-height: 1.9;
+    color: rgba(238, 229, 207, 0.92);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
   }
+
+  .hero-subtitle::before,
+  .hero-subtitle::after {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    vertical-align: middle;
+    margin: 0 10px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(220, 199, 151, 0.72)
+    );
+  }
+
+  .hero-subtitle::after {
+    background: linear-gradient(
+      90deg,
+      rgba(220, 199, 151, 0.72),
+      transparent
+    );
+  }
+
 
   .hero-socials {
     margin-top: 24px;
@@ -866,3 +919,80 @@ body:not(.hero-home) #banner {
     animation: none !important;
   }
 }
+
+/* ===== 手机端独立背景与开场图：先看原图效果 ===== */
+/* ===== 手机端固定背景、开场图与抽屉修复 ===== */
+@media (max-width: 768px) {
+  html {
+    background-image: url("/images/background-mobile.jpg") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    background-color: #101820 !important;
+  }
+
+  body {
+    background: transparent !important;
+  }
+
+  .hero-bg {
+    background-image: url("/images/hero-mobile.jpg") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: scroll !important;
+  }
+
+  #mobile-nav {
+    width: min(72vw, 300px) !important;
+    background: rgba(12, 18, 24, 0.92) !important;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+/* =========================
+   导航点击修复
+   ========================= */
+#header::before,
+#header::after {
+  pointer-events: none !important;
+}
+
+#main-nav-toggle {
+  position: relative !important;
+  z-index: 9999 !important;
+  cursor: pointer !important;
+}
+
+#main-nav-toggle .fa-bars,
+#main-nav-toggle .nav-icon {
+  pointer-events: none !important;
+}
+
+#main-nav {
+  position: relative !important;
+  z-index: 9998 !important;
+}
+
+/* =========================
+   开场下滑按钮修复
+   ========================= */
+.hero-scroll,
+.hero-scroll-down,
+.hero-down,
+.scroll-down {
+  position: relative !important;
+  z-index: 100 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+.hero-scroll *,
+.hero-scroll-down *,
+.hero-down *,
+.scroll-down * {
+  pointer-events: none !important;
+}
+
+
