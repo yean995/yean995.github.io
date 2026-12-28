@@ -3483,3 +3483,197 @@ body.ink-post-detail #main,
     transition: none !important;
   }
 }
+
+/* ===== 作者小传卡片：完整显示文字，不截断 ===== */
+.ink-about-card,
+.ink-home-card:has(.ink-about-card-link) {
+  overflow: hidden;
+}
+
+.ink-about-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ink-about-card-link .ink-cover {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.ink-about-card-link .ink-cover img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 28%;
+  transform: scale(1.03);
+  transition: transform .45s ease;
+}
+
+.ink-about-card-link:hover .ink-cover img {
+  transform: scale(1.07);
+}
+
+.ink-about-card-link .ink-card-body {
+  position: relative !important;
+  z-index: 2 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 22px 26px 24px !important;
+  background: rgba(18, 22, 27, 0.82) !important;
+  border-radius: 0 0 18px 18px !important;
+}
+
+.ink-about-card-link .ink-card-meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  color: rgba(224, 214, 194, 0.68) !important;
+  font-size: 13px !important;
+}
+
+.ink-about-card-link .ink-card-category {
+  color: #e08a76 !important;
+  font-weight: 700 !important;
+}
+
+.ink-about-card-link .ink-card-title {
+  margin: 0 !important;
+  color: #f2e7d4 !important;
+  font-size: 24px !important;
+  line-height: 1.42 !important;
+  font-weight: 700 !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72) !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+
+.ink-about-card-link .ink-card-excerpt,
+.ink-about-card-link .ink-about-excerpt {
+  display: block !important;
+  -webkit-line-clamp: none !important;
+  -webkit-box-orient: horizontal !important;
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  color: rgba(238, 232, 218, 0.84) !important;
+  font-size: 15px !important;
+  line-height: 1.9 !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.78) !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+
+.ink-about-card-link .ink-card-bottom {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  margin-top: 4px !important;
+}
+
+.ink-about-card-link .ink-card-tags {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+}
+
+.ink-about-card-link .ink-card-read {
+  color: #c94a3a !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 768px) {
+  .ink-about-card-link .ink-cover {
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .ink-about-card-link .ink-card-body {
+    padding: 18px 18px 20px !important;
+    gap: 10px !important;
+  }
+
+  .ink-about-card-link .ink-card-title {
+    font-size: 21px !important;
+    line-height: 1.48 !important;
+  }
+
+  .ink-about-card-link .ink-card-excerpt,
+  .ink-about-card-link .ink-about-excerpt {
+    font-size: 14px !important;
+    line-height: 1.86 !important;
+  }
+}
+
+/* ===== 山门滚动隐藏修复 ===== */
+body.hero-hidden .hero-screen {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.42s ease, visibility 0s linear 0.42s !important;
+}
+
+body.hero-hidden #header {
+  background: rgba(18, 24, 22, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.hero-hidden .hero-screen {
+    transition: none !important;
+  }
+}
+
+/* ===== 作者小传独立详情页 ===== */
+.ink-about-detail-page {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.ink-about-detail-card {
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.ink-about-detail-cover {
+  width: 100%;
+  aspect-ratio: 1144 / 644;
+  overflow: hidden;
+  background: #111;
+  border-bottom: 1px solid rgba(214, 184, 116, 0.22);
+}
+
+.ink-about-detail-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ink-about-detail-card .ink-detail-body {
+  padding: 34px 42px 42px;
+}
+
+.ink-about-detail-card .ink-detail-title {
+  margin: 14px 0 24px;
+}
+
+@media (max-width: 768px) {
+  .ink-about-detail-card .ink-detail-body {
+    padding: 24px 20px 30px;
+  }
+}
