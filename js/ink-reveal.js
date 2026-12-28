@@ -1,50 +1,56 @@
 (function () {
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.ink-post-card[data-reveal]'));
+  'use strict';
 
-  cards.forEach(function (card, index) {
-    card.style.setProperty('--reveal-delay', Math.min(index * 80, 420) + 'ms');
-  });
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.ink-home-card[data-reveal]'));
 
-  function showAll() {
+  if (cards.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var card = entry.target;
+        if (entry.isIntersecting) {
+          card.classList.remove('is-leaving');
+          card.classList.add('is-visible');
+        } else {
+          card.classList.remove('is-visible');
+          card.classList.add('is-leaving');
+        }
+      });
+    }, {
+      root: null,
+      rootMargin: '-12% 0px -18% 0px',
+      threshold: 0.08
+    });
+
+    cards.forEach(function (card) {
+      observer.observe(card);
+    });
+  } else {
     cards.forEach(function (card) {
       card.classList.add('is-visible');
     });
   }
 
-  if (!('IntersectionObserver' in window)) {
-    showAll();
-    return;
-  }
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -5% 0px'
-  });
-
-  cards.forEach(function (card) {
-    observer.observe(card);
-  });
-
+  // 从文章页返回时，确保直接定位到卡片列表，而不是停在开场图
   document.addEventListener('click', function (event) {
-    var button = event.target.closest('.ink-toggle');
-    if (!button) return;
+    var link = event.target.closest('[data-ink-back="posts"]');
+    if (!link) return;
 
     event.preventDefault();
-    event.stopPropagation();
 
-    var target = document.getElementById(button.getAttribute('data-target'));
-    if (!target) return;
-
-    var expanded = button.getAttribute('aria-expanded') === 'true';
-    button.setAttribute('aria-expanded', String(!expanded));
-    button.textContent = expanded ? '展开阅读' : '收起摘要';
-    target.classList.toggle('is-expanded', !expanded);
+    var target = document.querySelector('#posts');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.location.href = '/#posts';
+    }
   });
+
+  if (location.hash === '#posts') {
+    window.setTimeout(function () {
+      var target = document.querySelector('#posts');
+      if (target) {
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }, 120);
+  }
 })();

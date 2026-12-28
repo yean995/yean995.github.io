@@ -3396,3 +3396,90 @@ body.ink-post-detail #main,
     font-size: 14.5px !important;
   }
 }
+
+/* 文章页左侧悬浮返回按钮 */
+.ink-floating-back {
+  position: fixed;
+  left: 18px;
+  top: 50%;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  padding: 11px 15px;
+  border: 1px solid rgba(184, 54, 54, 0.58);
+  border-radius: 999px;
+  color: #f1e7d5;
+  background: rgba(18, 17, 18, 0.78);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 0 18px rgba(120, 20, 20, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  transition: opacity .25s ease, transform .25s ease, border-color .25s ease, background .25s ease;
+}
+
+.ink-floating-back:hover,
+.ink-floating-back:focus-visible {
+  border-color: rgba(210, 78, 78, 0.9);
+  background: rgba(48, 20, 22, 0.9);
+  transform: translateY(-50%) translateX(3px);
+  outline: none;
+}
+
+.ink-floating-back-arrow {
+  color: #d85a5a;
+  font-size: 17px;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .ink-floating-back {
+    left: 10px;
+    top: auto;
+    bottom: 18px;
+    transform: none;
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+
+  .ink-floating-back:hover,
+  .ink-floating-back:focus-visible {
+    transform: translateX(2px);
+  }
+}
+
+/* 卡片滚出后淡出，向上滚回时重新浮现 */
+.ink-home-card[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(.985);
+  transition: opacity .58s cubic-bezier(.22,.8,.28,1), transform .58s cubic-bezier(.22,.8,.28,1);
+  will-change: opacity, transform;
+}
+
+.ink-home-card[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ink-home-card[data-reveal].is-leaving {
+  opacity: 0;
+  transform: translateY(-18px) scale(.985);
+  transition-duration: .38s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-home-card[data-reveal],
+  .ink-home-card[data-reveal].is-visible,
+  .ink-home-card[data-reveal].is-leaving {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ink-floating-back {
+    transition: none !important;
+  }
+}
