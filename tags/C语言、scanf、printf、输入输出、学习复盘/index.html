@@ -37,6 +37,23 @@
   
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
 
+
+<script>
+/* ink-early-home-state */
+(function () {
+  try {
+    var hash = location.hash || '';
+    var fromReturn = sessionStorage.getItem('ink-return-posts') === '1';
+    var isHome = location.pathname === '/' || location.pathname === '/index.html';
+
+    if (isHome && (fromReturn || hash === '#posts')) {
+      document.documentElement.classList.add('ink-pre-hide-hero');
+      document.body && document.body.classList.add('hero-hidden', 'home-default-posts');
+    }
+  } catch (e) {}
+})();
+</script>
+
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -61,11 +78,11 @@
       <nav id="main-nav">
         <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
         
-          <a class="main-nav-link" href="/">山门</a>
+          <a class="main-nav-link" href="/" data-hero-home-link>山门</a>
         
           <a class="main-nav-link" href="/archives/">江湖档案</a>
         
-          <a class="main-nav-link" href="/">首页</a>
+          <a class="main-nav-link" href="/#posts" data-home-posts-link>首页</a>
         
           <a class="main-nav-link" href="/archives/">归档</a>
         
@@ -98,7 +115,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7edvo60011fkuoazep5gnf"
+  id="post-cmy7f92hh0011w4uo1mr6ebfb"
   data-reveal
   style="--reveal-delay:0ms"
 >
@@ -224,11 +241,11 @@
     </div>
     <nav id="mobile-nav">
   
-    <a href="/" class="mobile-nav-link">山门</a>
+    <a href="/" class="mobile-nav-link" data-hero-home-link>山门</a>
   
     <a href="/archives/" class="mobile-nav-link">江湖档案</a>
   
-    <a href="/" class="mobile-nav-link">首页</a>
+    <a href="/#posts" class="mobile-nav-link" data-home-posts-link>首页</a>
   
     <a href="/archives/" class="mobile-nav-link">归档</a>
   
@@ -261,6 +278,112 @@
   </div>
   
 <script src="/js/ink-reveal.js"></script>
+
+
+
+
+<script>
+/* home-posts-controller */
+(function () {
+  function hideHero() {
+    document.body.classList.add('hero-hidden', 'home-default-posts');
+    var hero = document.getElementById('heroScreen');
+    if (hero) {
+      hero.style.opacity = '0';
+      hero.style.visibility = 'hidden';
+      hero.style.pointerEvents = 'none';
+    }
+  }
+
+  function showHero() {
+    document.documentElement.classList.remove('ink-pre-hide-hero');
+    document.body.classList.remove('hero-hidden', 'home-default-posts');
+    var hero = document.getElementById('heroScreen');
+    if (hero) {
+      hero.style.opacity = '';
+      hero.style.visibility = '';
+      hero.style.pointerEvents = '';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function scrollToPosts() {
+    var target = document.getElementById('posts') || document.getElementById('main');
+    if (!target) return;
+
+    var top = target.getBoundingClientRect().top + window.pageYOffset - 86;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  }
+
+  window.enterHeroContent = function () {
+    hideHero();
+    scrollToPosts();
+  };
+
+  function initHome() {
+    if (document.body.getAttribute('data-home') !== '1') return;
+
+    if (location.hash === '#hero') {
+      showHero();
+      return;
+    }
+
+    hideHero();
+    if (location.hash === '#posts') {
+      scrollToPosts();
+      setTimeout(scrollToPosts, 100);
+      setTimeout(scrollToPosts, 500);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHome);
+  } else {
+    initHome();
+  }
+
+  window.addEventListener('load', initHome);
+
+  document.addEventListener('click', function (e) {
+    var heroLink = e.target.closest('[data-hero-home-link]');
+    if (heroLink) {
+      e.preventDefault();
+      sessionStorage.removeItem('ink-return-posts');
+
+      if (location.pathname === '/' || location.pathname === '/index.html') {
+        history.replaceState(null, '', '#hero');
+        showHero();
+      } else {
+        location.href = '/#hero';
+      }
+      return;
+    }
+
+    var homeLink = e.target.closest('[data-home-posts-link]');
+    if (homeLink) {
+      e.preventDefault();
+      sessionStorage.setItem('ink-return-posts', '1');
+      document.documentElement.classList.add('ink-pre-hide-hero');
+      hideHero();
+
+      if (location.pathname === '/' || location.pathname === '/index.html') {
+        history.replaceState(null, '', '#posts');
+        scrollToPosts();
+      } else {
+        location.href = '/#posts';
+      }
+      return;
+    }
+
+    var backLink = e.target.closest('[data-back-posts]');
+    if (backLink) {
+      e.preventDefault();
+      sessionStorage.setItem('ink-return-posts', '1');
+      location.href = '/#posts';
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

@@ -3677,3 +3677,32 @@ body.hero-hidden #header {
     padding: 24px 20px 30px;
   }
 }
+
+/* ===== 首页默认进入文章卡片区域，不显示山门 ===== */
+body.home-default-posts .hero-screen {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.home-default-posts #main {
+  scroll-margin-top: 92px;
+}
+
+@media (max-width: 768px) {
+  body.home-default-posts #main {
+    scroll-margin-top: 76px;
+  }
+}
+
+
+/* 首页返回文章列表时，在首帧渲染前隐藏山门 */
+html.ink-pre-hide-hero body .hero-screen {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.ink-pre-hide-hero body {
+  background: #0b0b0d;
+}
