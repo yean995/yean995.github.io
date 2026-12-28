@@ -2,7 +2,7 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('.ink-post-card[data-reveal]'));
 
   cards.forEach(function (card, index) {
-    card.style.setProperty('--reveal-delay', Math.min(index * 110, 900) + 'ms');
+    card.style.setProperty('--reveal-delay', Math.min(index * 80, 420) + 'ms');
   });
 
   function showAll() {
