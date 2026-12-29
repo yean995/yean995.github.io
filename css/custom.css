@@ -3706,3 +3706,163 @@ html.ink-pre-hide-hero body .hero-screen {
 html.ink-pre-hide-hero body {
   background: #0b0b0d;
 }
+
+
+/* ===== 手机端背景最终统一修复：固定移动图，返回卡片不黑底 ===== */
+@media (max-width: 768px) {
+  html,
+  body {
+    background-color: #101820 !important;
+    background-image: url("/images/background-mobile.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+  }
+
+  body::before {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -1 !important;
+    background: rgba(10, 15, 20, 0.34) !important;
+    pointer-events: none !important;
+  }
+
+  .site-bg {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    z-index: -2 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-image: url("/images/background-mobile.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    transform: none !important;
+  }
+
+  body.hero-hidden .site-bg,
+  body.home-default-posts .site-bg,
+  html.ink-pre-hide-hero .site-bg {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+  }
+
+  body.hero-hidden::before,
+  body.home-default-posts::before,
+  html.ink-pre-hide-hero body::before {
+    display: block !important;
+    opacity: 1 !important;
+  }
+
+  #container,
+  #main,
+  .outer,
+  .content-wrap,
+  .article-wrap {
+    background: transparent !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .site-bg {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -2 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-image: url("/images/background.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    transform: none !important;
+  }
+
+  body.hero-hidden .site-bg,
+  body.home-default-posts .site-bg,
+  html.ink-pre-hide-hero .site-bg {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+  }
+}
+
+
+/* ===== 电脑端背景黑底修复：背景层不被 body 黑色覆盖 ===== */
+@media (min-width: 769px) {
+  html,
+  body {
+    background-color: #101820 !important;
+    background-image: url("/images/background.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+  }
+
+  html.ink-pre-hide-hero body,
+  body.hero-hidden,
+  body.home-default-posts {
+    background-color: transparent !important;
+    background-image: url("/images/background.jpg") !important;
+  }
+
+  body::before {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -1 !important;
+    background: rgba(10, 15, 20, 0.42) !important;
+    pointer-events: none !important;
+  }
+
+  .site-bg {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    z-index: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-image: url("/images/background.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    transform: none !important;
+  }
+
+  body.hero-hidden .site-bg,
+  body.home-default-posts .site-bg,
+  html.ink-pre-hide-hero .site-bg {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+  }
+
+  #container,
+  #main,
+  .outer,
+  .content-wrap {
+    position: relative !important;
+    z-index: 1 !important;
+    background: transparent !important;
+  }
+}

@@ -39,16 +39,16 @@
 
 
 <script>
-/* ink-early-home-state */
 (function () {
   try {
-    var hash = location.hash || '';
-    var fromReturn = sessionStorage.getItem('ink-return-posts') === '1';
-    var isHome = location.pathname === '/' || location.pathname === '/index.html';
+    var path = window.location.pathname.replace(/\/+$/, '') || '/';
+    var isHome = path === '/' || path === '/index.html';
+    var hasPostsHash = window.location.hash === '#posts';
 
-    if (isHome && (fromReturn || hash === '#posts')) {
+    // 只有明确进入文章卡片流时，才在首帧隐藏山门。
+    // 普通打开博客首页，必须显示开场。
+    if (isHome && hasPostsHash) {
       document.documentElement.classList.add('ink-pre-hide-hero');
-      document.body && document.body.classList.add('hero-hidden', 'home-default-posts');
     }
   } catch (e) {}
 })();
@@ -115,7 +115,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hd0007w4uoenj4a8ig"
+  id="post-cmy8ex48j0007gwuo4bkvdwwc"
   data-reveal
   style="--reveal-delay:0ms"
 >
@@ -159,7 +159,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hh0012w4uo2vqse0gh"
+  id="post-cmy8ex48n0012gwuo71b0cr7k"
   data-reveal
   style="--reveal-delay:90ms"
 >
@@ -203,7 +203,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hg000zw4uoa6s317ch"
+  id="post-cmy8ex48m000ygwuo4mysb2tt"
   data-reveal
   style="--reveal-delay:180ms"
 >
@@ -247,7 +247,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hd0009w4uo1pbq0a4m"
+  id="post-cmy8ex48k0009gwuo1six3p2j"
   data-reveal
   style="--reveal-delay:270ms"
 >
@@ -291,7 +291,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92ha0001w4uobgw065tc"
+  id="post-cmy8ex48h0001gwuo79jhbsch"
   data-reveal
   style="--reveal-delay:360ms"
 >
@@ -335,7 +335,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hh0011w4uo1mr6ebfb"
+  id="post-cmy8ex48m0011gwuo6s3m5r6z"
   data-reveal
   style="--reveal-delay:450ms"
 >
@@ -379,7 +379,7 @@
 
 <article
   class="post ink-post-card ink-home-card"
-  id="post-cmy7f92hg000yw4uo5lb6273u"
+  id="post-cmy8ex48m000zgwuo5hpl03qz"
   data-reveal
   style="--reveal-delay:540ms"
 >
@@ -555,6 +555,11 @@
 <script>
 /* home-posts-controller */
 (function () {
+  function isHomePath() {
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+    return path === '/' || path === '/index.html';
+  }
+
   function hideHero() {
     document.body.classList.add('hero-hidden', 'home-default-posts');
     var hero = document.getElementById('heroScreen');
@@ -592,18 +597,22 @@
 
   function initHome() {
     if (document.body.getAttribute('data-home') !== '1') return;
+    if (!isHomePath()) return;
 
-    if (location.hash === '#hero') {
-      showHero();
-      return;
-    }
-
-    hideHero();
     if (location.hash === '#posts') {
+      document.documentElement.classList.add('ink-pre-hide-hero');
+      hideHero();
       scrollToPosts();
       setTimeout(scrollToPosts, 100);
       setTimeout(scrollToPosts, 500);
+      return;
     }
+
+    try {
+      sessionStorage.removeItem('ink-return-posts');
+    } catch (e) {}
+
+    showHero();
   }
 
   if (document.readyState === 'loading') {
@@ -618,9 +627,11 @@
     var heroLink = e.target.closest('[data-hero-home-link]');
     if (heroLink) {
       e.preventDefault();
-      sessionStorage.removeItem('ink-return-posts');
+      try {
+        sessionStorage.removeItem('ink-return-posts');
+      } catch (err) {}
 
-      if (location.pathname === '/' || location.pathname === '/index.html') {
+      if (isHomePath()) {
         history.replaceState(null, '', '#hero');
         showHero();
       } else {
@@ -632,11 +643,14 @@
     var homeLink = e.target.closest('[data-home-posts-link]');
     if (homeLink) {
       e.preventDefault();
-      sessionStorage.setItem('ink-return-posts', '1');
+      try {
+        sessionStorage.setItem('ink-return-posts', '1');
+      } catch (err) {}
+
       document.documentElement.classList.add('ink-pre-hide-hero');
       hideHero();
 
-      if (location.pathname === '/' || location.pathname === '/index.html') {
+      if (isHomePath()) {
         history.replaceState(null, '', '#posts');
         scrollToPosts();
       } else {
@@ -648,7 +662,9 @@
     var backLink = e.target.closest('[data-back-posts]');
     if (backLink) {
       e.preventDefault();
-      sessionStorage.setItem('ink-return-posts', '1');
+      try {
+        sessionStorage.setItem('ink-return-posts', '1');
+      } catch (err) {}
       location.href = '/#posts';
     }
   });

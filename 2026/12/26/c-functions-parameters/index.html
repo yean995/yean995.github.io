@@ -41,16 +41,16 @@
 
 
 <script>
-/* ink-early-home-state */
 (function () {
   try {
-    var hash = location.hash || '';
-    var fromReturn = sessionStorage.getItem('ink-return-posts') === '1';
-    var isHome = location.pathname === '/' || location.pathname === '/index.html';
+    var path = window.location.pathname.replace(/\/+$/, '') || '/';
+    var isHome = path === '/' || path === '/index.html';
+    var hasPostsHash = window.location.hash === '#posts';
 
-    if (isHome && (fromReturn || hash === '#posts')) {
+    // 只有明确进入文章卡片流时，才在首帧隐藏山门。
+    // 普通打开博客首页，必须显示开场。
+    if (isHome && hasPostsHash) {
       document.documentElement.classList.add('ink-pre-hide-hero');
-      document.body && document.body.classList.add('hero-hidden', 'home-default-posts');
     }
   } catch (e) {}
 })();
@@ -115,7 +115,7 @@
 <div class="ink-post-detail-page">
   <a class="post-back" href="/#posts" data-back-posts>← 返回文章列表</a>
 
-  <article class="post ink-detail-card" id="post-cmy7f92hd0009w4uo1pbq0a4m">
+  <article class="post ink-detail-card" id="post-cmy8ex48k0009gwuo1six3p2j">
     <div class="ink-detail-body">
       <div class="ink-card-meta">
         <time datetime="2026-12-26T05:00:00.000Z">2026-12-26</time>
@@ -385,6 +385,11 @@
 <script>
 /* home-posts-controller */
 (function () {
+  function isHomePath() {
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+    return path === '/' || path === '/index.html';
+  }
+
   function hideHero() {
     document.body.classList.add('hero-hidden', 'home-default-posts');
     var hero = document.getElementById('heroScreen');
@@ -422,18 +427,22 @@
 
   function initHome() {
     if (document.body.getAttribute('data-home') !== '1') return;
+    if (!isHomePath()) return;
 
-    if (location.hash === '#hero') {
-      showHero();
-      return;
-    }
-
-    hideHero();
     if (location.hash === '#posts') {
+      document.documentElement.classList.add('ink-pre-hide-hero');
+      hideHero();
       scrollToPosts();
       setTimeout(scrollToPosts, 100);
       setTimeout(scrollToPosts, 500);
+      return;
     }
+
+    try {
+      sessionStorage.removeItem('ink-return-posts');
+    } catch (e) {}
+
+    showHero();
   }
 
   if (document.readyState === 'loading') {
@@ -448,9 +457,11 @@
     var heroLink = e.target.closest('[data-hero-home-link]');
     if (heroLink) {
       e.preventDefault();
-      sessionStorage.removeItem('ink-return-posts');
+      try {
+        sessionStorage.removeItem('ink-return-posts');
+      } catch (err) {}
 
-      if (location.pathname === '/' || location.pathname === '/index.html') {
+      if (isHomePath()) {
         history.replaceState(null, '', '#hero');
         showHero();
       } else {
@@ -462,11 +473,14 @@
     var homeLink = e.target.closest('[data-home-posts-link]');
     if (homeLink) {
       e.preventDefault();
-      sessionStorage.setItem('ink-return-posts', '1');
+      try {
+        sessionStorage.setItem('ink-return-posts', '1');
+      } catch (err) {}
+
       document.documentElement.classList.add('ink-pre-hide-hero');
       hideHero();
 
-      if (location.pathname === '/' || location.pathname === '/index.html') {
+      if (isHomePath()) {
         history.replaceState(null, '', '#posts');
         scrollToPosts();
       } else {
@@ -478,7 +492,9 @@
     var backLink = e.target.closest('[data-back-posts]');
     if (backLink) {
       e.preventDefault();
-      sessionStorage.setItem('ink-return-posts', '1');
+      try {
+        sessionStorage.setItem('ink-return-posts', '1');
+      } catch (err) {}
       location.href = '/#posts';
     }
   });
